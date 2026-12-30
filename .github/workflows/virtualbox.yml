@@ -1,0 +1,32 @@
+name: VirtualBox real
+# VirtualBox necesita virtualización por hardware: solo la ofrecen los equipos Linux de GitHub.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["pruebas/virtualbox_real.py", ".github/workflows/virtualbox.yml", "guiabox/virtualbox.py", "guiabox/vgatexto.py"]
+permissions:
+  contents: read
+jobs:
+  recorrido:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13" }
+      - name: Instalar VirtualBox 7.2
+        run: |
+          curl -fsSL https://www.virtualbox.org/download/oracle_vbox_2016.asc | sudo gpg --dearmor -o /usr/share/keyrings/oracle-virtualbox.gpg
+          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/oracle-virtualbox.gpg] https://download.virtualbox.org/virtualbox/debian noble contrib" | sudo tee /etc/apt/sources.list.d/virtualbox.list
+          sudo apt-get update
+          sudo apt-get install -y "linux-headers-$(uname -r)" virtualbox-7.2 tesseract-ocr tesseract-ocr-spa
+          sudo /sbin/vboxconfig
+          sudo rmmod kvm_amd kvm_intel kvm 2>/dev/null || true
+      - run: pip install Pillow==13.0.0 numpy==2.5.3
+      - run: |
+          curl -fsSL -o debian.iso https://cdimage.debian.org/cdimage/archive/13.8.0/amd64/iso-cd/debian-13.8.0-amd64-netinst.iso || \
+          curl -fsSL -o debian.iso https://cdimage.debian.org/debian-cd/13.8.0/amd64/iso-cd/debian-13.8.0-amd64-netinst.iso
+      - run: python pruebas/virtualbox_real.py capturas "$PWD/debian.iso"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: virtualbox-real, path: capturas }

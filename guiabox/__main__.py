@@ -6,6 +6,10 @@ import sys
 
 
 def main() -> int:
+    if len(sys.argv) == 3 and sys.argv[1] == "--comprobar":
+        from .comprobar import comprobar
+
+        return comprobar(sys.argv[2])
     import wx
 
     from .ajustes import Ajustes
@@ -24,7 +28,7 @@ def main() -> int:
 
             usar_idioma(ajustes.idioma)
             wx.MessageBox(
-                elegir("GuíaBox ya está abierto. Búsquelo con Alt y Tab.", "GuíaBox is already open. Find it with Alt and Tab."), "GuíaBox"
+                elegir("GuíaBox ya está abierto. Búscalo con Alt y Tab.", "GuíaBox is already open. Find it with Alt and Tab."), "GuíaBox"
             )
             return 1
         app = Aplicacion(ajustes)

@@ -79,7 +79,7 @@ def test_pantalla_nueva_guiada(mesa):
     assert "Pantalla nueva: Configurar el reloj" in oido
     assert "Probablemente activo: Santiago de Chile" in oido
     assert "Botones: Retroceder" in oido
-    assert "Pulse F12" in oido
+    assert "Pulsa F12" in oido
     m.vuelta(3)
     assert m.oido() == ""
 
@@ -94,7 +94,7 @@ def test_nivel_breve_es_mas_corto(mesa):
 def test_mover_la_opcion_anuncia_solo_el_foco(mesa):
     m = mesa("arranque_a")
     m.vuelta()
-    assert "pulse S y luego Intro" in m.oido()
+    assert "pulsa S y luego Intro" in m.oido()
     m.pulsar("abajo")
     m.vuelta()
     assert m.oido() == "Probablemente activo: Install."

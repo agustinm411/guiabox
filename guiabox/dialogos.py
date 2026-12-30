@@ -37,13 +37,13 @@ def confirmar_riesgo(padre, texto: str) -> bool:
 def texto_privacidad() -> str:
     return elegir(
         "Qué se envía: una imagen de la pantalla de la máquina virtual, tal como se ve en ese momento. Puede incluir nombres, "
-        "correos o contraseñas si están a la vista. No se envía nada más de su equipo.\n\n"
-        "Cuándo: solo cuando usted pide una descripción. Nunca de forma automática, y nunca con el modo privado activo.\n\n"
-        "A quién: a Anthropic, la empresa que ofrece el modelo Claude, en Estados Unidos. Se usa su propia cuenta y su propia clave, "
+        "correos o contraseñas si están a la vista. No se envía nada más de tu equipo.\n\n"
+        "Cuándo: solo cuando tú pides una descripción. Nunca de forma automática, y nunca con el modo privado activo.\n\n"
+        "A quién: a Anthropic, la empresa que ofrece el modelo Claude, en Estados Unidos. Se usa tu propia cuenta y tu propia clave, "
         "así que se aplican las condiciones y los plazos de conservación de Anthropic: https://www.anthropic.com/legal/commercial-terms\n\n"
-        "Qué guarda GuíaBox: nada. Ni las capturas ni las descripciones quedan en su equipo. La clave se guarda en el Administrador de "
+        "Qué guarda GuíaBox: nada. Ni las capturas ni las descripciones quedan en tu equipo. La clave se guarda en el Administrador de "
         "credenciales de Windows.\n\n"
-        "Puede retirar este permiso en Ajustes cuando quiera.",
+        "Puedes retirar este permiso en Ajustes cuando quieras.",
         "What is sent: an image of the virtual machine's screen, as it looks at that moment. It may include names, email addresses or "
         "passwords if they are visible. Nothing else from your computer is sent.\n\n"
         "When: only when you ask for a description. Never automatically, and never while private mode is on.\n\n"
@@ -73,7 +73,7 @@ def ayuda_teclas() -> str:
         "\n"
         "Modo lectura: las flechas recorren la pantalla sin afectar a la máquina. F1 también abre esta ayuda.\n"
         "Modo control: el resto de las teclas va a la máquina.\n"
-        "Para enviar F12, Control Alt Suprimir o la tecla Windows, use el menú Máquina, Teclas especiales.",
+        "Para enviar F12, Control Alt Suprimir o la tecla Windows, usa el menú Máquina, Teclas especiales.",
         "These keys always work and are never sent to the machine.\n"
         "F12: switch between reading mode and control mode.\n"
         "Control Shift L: read the whole screen.\n"
@@ -201,27 +201,27 @@ def pasos_clave() -> list[tuple[str, str]]:
     """Texto y página de cada paso para obtener la clave."""
     return [
         (elegir(
-            "Paso 1 de 4. Qué necesita.\n\nLa descripción con IA usa el servicio de Anthropic con una cuenta suya. Es un servicio pagado: "
+            "Paso 1 de 4. Qué necesitas.\n\nLa descripción con IA usa el servicio de Anthropic con una cuenta tuya. Es un servicio pagado: "
             "se carga saldo por adelantado y cada descripción cuesta una fracción de centavo de dólar. Una suscripción de Claude no incluye este uso.\n\n"
-            "Si ya tiene una clave, avance hasta el paso 4.\n\nSi no tiene cuenta, pulse «Abrir la página», créela con su correo y vuelva aquí.",
+            "Si ya tienes una clave, avanza hasta el paso 4.\n\nSi no tiene cuenta, pulsa «Abrir la página», créala con tu correo y vuelve aquí.",
             "Step 1 of 4. What you need.\n\nAI descriptions use Anthropic's service with an account of yours. It is a paid service: you add credit in "
             "advance and each description costs a fraction of a US cent. A Claude subscription does not include this use.\n\n"
             "If you already have a key, go on to step 4.\n\nIf you have no account, press \"Open the page\", create one with your email and come back here.",
         ), URL_CUENTA),
         (elegir(
-            "Paso 2 de 4. Cargar saldo.\n\nPulse «Abrir la página». Está en inglés y se llama Billing, facturación. Busque el botón que permite comprar "
-            "créditos y siga las instrucciones con su tarjeta. El monto mínimo alcanza para muchas descripciones. Puede dejar apagada la recarga automática.",
+            "Paso 2 de 4. Cargar saldo.\n\nPulse «Abrir la página». Está en inglés y se llama Billing, facturación. Busca el botón que permite comprar "
+            "créditos y sigue las instrucciones con tu tarjeta. El monto mínimo alcanza para muchas descripciones. Puedes dejar apagada la recarga automática.",
             "Step 2 of 4. Add credit.\n\nPress \"Open the page\". It is the Billing page. Find the button to buy credits and follow the instructions with "
             "your card. The minimum amount is enough for many descriptions. You can leave automatic reload off.",
         ), URL_SALDO),
         (elegir(
-            "Paso 3 de 4. Crear la clave.\n\nPulse «Abrir la página». Se llama API keys, claves. Active el botón Create key, escriba un nombre, por ejemplo "
-            "GuiaBox, y confirme. La clave aparece una sola vez: use el botón Copy para copiarla. Empieza con sk-ant.\n\nEs personal, como una contraseña. No la comparta.",
+            "Paso 3 de 4. Crear la clave.\n\nPulse «Abrir la página». Se llama API keys, claves. Activa el botón Create key, escribe un nombre, por ejemplo "
+            "GuiaBox, y confirma. La clave aparece una sola vez: usa el botón Copy para copiarla. Empieza con sk-ant.\n\nEs personal, como una contraseña. No la compartas.",
             "Step 3 of 4. Create the key.\n\nPress \"Open the page\". It is the API keys page. Activate the Create key button, type a name such as GuiaBox and "
             "confirm. The key is shown only once: use the Copy button to copy it. It starts with sk-ant.\n\nIt is personal, like a password. Do not share it.",
         ), URL_CLAVES),
         (elegir(
-            "Paso 4 de 4. Pegar la clave.\n\nPase con Tab al campo Clave, péguela con Control V y pulse Guardar. GuíaBox comprueba que funcione, sin enviar "
+            "Paso 4 de 4. Pegar la clave.\n\nPase con Tab al campo Clave, pégala con Control V y pulsa Guardar. GuíaBox comprueba que funcione, sin enviar "
             "ninguna captura, y la guarda en el Administrador de credenciales de Windows.",
             "Step 4 of 4. Paste the key.\n\nTab to the Key field, paste it with Control V and press Save. GuíaBox checks that it works, without sending any "
             "screenshot, and stores it in the Windows Credential Manager.",
@@ -277,7 +277,7 @@ class AsistenteClave(Dialogo):
         if not clave.isascii() or len(clave) < 20:
             self._decir(
                 elegir(
-                    "Eso no parece una clave completa. Cópiela y péguela de nuevo.",
+                    "Eso no parece una clave completa. Cópiala y pégala de nuevo.",
                     "That does not look like a complete key. Copy and paste it again.",
                 ),
                 urgente=True,
@@ -305,7 +305,7 @@ class AsistenteClave(Dialogo):
         self.guardar.Enable()
         if error == "ia_clave_invalida":
             self._decir(
-                elegir("Anthropic rechazó la clave. Revise que esté completa.", "Anthropic rejected the key. Check that it is complete."),
+                elegir("Anthropic rechazó la clave. Revisa que esté completa.", "Anthropic rejected the key. Check that it is complete."),
                 urgente=True,
             )
             self.clave.SetFocus()

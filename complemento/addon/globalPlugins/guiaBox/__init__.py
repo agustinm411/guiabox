@@ -80,10 +80,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				texto = canal.pedir(orden)
 			except canal.GuiaBoxCerrado:
 				# Translators: Aviso cuando se usa una orden y la aplicación GuíaBox no está en marcha.
-				texto = _("GuíaBox no está abierto. Abra la aplicación e intente de nuevo")
+				texto = _("GuíaBox no está abierto. Abre la aplicación e intenta de nuevo")
 			except canal.VersionDistinta:
 				# Translators: Aviso cuando la aplicación y el complemento no se entienden.
-				texto = _("Esta versión del complemento no es compatible con su GuíaBox. Actualice ambos")
+				texto = _("Esta versión del complemento no es compatible con tu GuíaBox. Actualiza ambos")
 			except Exception:
 				log.debugWarning("GuíaBox no contestó", exc_info=True)
 				# Translators: Aviso cuando falla la comunicación con GuíaBox.

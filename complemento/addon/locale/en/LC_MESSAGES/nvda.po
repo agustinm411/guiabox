@@ -51,11 +51,11 @@ msgid "&Mostrar la pantalla de la máquina en una ventana para recorrerla"
 msgstr "&Show the machine's screen in a window to explore it"
 
 #: addon/globalPlugins/guiaBox/__init__.py:83
-msgid "GuíaBox no está abierto. Abra la aplicación e intente de nuevo"
+msgid "GuíaBox no está abierto. Abre la aplicación e intenta de nuevo"
 msgstr "GuíaBox is not open. Open the application and try again"
 
 #: addon/globalPlugins/guiaBox/__init__.py:86
-msgid "Esta versión del complemento no es compatible con su GuíaBox. Actualice ambos"
+msgid "Esta versión del complemento no es compatible con tu GuíaBox. Actualiza ambos"
 msgstr "This version of the add-on is not compatible with your GuíaBox. Update both"
 
 #: addon/globalPlugins/guiaBox/__init__.py:90

@@ -34,9 +34,9 @@ class Perfil:
 DEBIAN_ARRANQUE = Perfil(
     "Debian, menú de arranque",
     r"debian gnu/linux installer|installer menu|install with speech synthesis",
-    "Este instalador tiene voz propia: en este menú pulse S y luego Intro. La máquina necesita audio.",
+    "Este instalador tiene voz propia: en este menú pulsa S y luego Intro. La máquina necesita audio.",
     "This installer has its own speech: in this menu press S and then Enter. The machine needs audio.",
-    "Flechas arriba y abajo para elegir, Intro para aceptar. Para instalar en modo texto elija Install, no Graphical install.",
+    "Flechas arriba y abajo para elegir, Intro para aceptar. Para instalar en modo texto elige Install, no Graphical install.",
     "Up and down arrows to choose, Enter to accept. For a text mode installation choose Install, not Graphical install.",
 )
 
@@ -48,38 +48,38 @@ DEBIAN = Perfil(
     pasos=(
         Paso(
             r"select a language|escoja el idioma",
-            "Elija el idioma. Escribir la primera letra salta en la lista. Después vienen el país y el teclado.",
+            "Elige el idioma. Escribir la primera letra salta en la lista. Después vienen el país y el teclado.",
             "Choose the language. Typing a first letter jumps in the list. Country and keyboard come next.",
         ),
         Paso(
             r"seleccione su ubicaci[oó]n|select your location",
-            "Elija su país. Después viene el teclado.",
+            "Elige tu país. Después viene el teclado.",
             "Choose your country. The keyboard comes next.",
         ),
         Paso(
             r"configure el teclado|configure the keyboard",
-            "Elija la distribución del teclado. Después se cargan componentes, sin que tenga que hacer nada.",
+            "Elige la distribución del teclado. Después se cargan componentes, sin que tengas que hacer nada.",
             "Choose the keyboard layout. Components load next, with nothing for you to do.",
         ),
         Paso(
             r"nombre de (la )?m[aá]quina|hostname",
-            "Escriba un nombre para el equipo y pulse Intro. Puede dejar el sugerido.",
+            "Escribe un nombre para el equipo y pulsa Intro. Puedes dejar el sugerido.",
             "Type a name for the computer and press Enter. You can keep the suggested one.",
         ),
         Paso(
             r"nombre de dominio|domain name",
-            "En una casa puede dejarlo vacío y pulsar Intro.",
+            "En una casa puedes dejarlo vacío y pulsar Intro.",
             "At home you can leave it empty and press Enter.",
         ),
         Paso(
             r"clave del superusuario|root password",
-            "Es la contraseña de administración. Si la deja vacía, su usuario podrá administrar con sudo.",
+            "Es la contraseña de administración. Si la dejas vacía, tu usuario podrá administrar con sudo.",
             "This is the administration password. If you leave it empty, your user will be able to administer with sudo.",
         ),
-        Paso(r"vuelva a introducir|re-enter password", "Repita la misma contraseña.", "Type the same password again."),
+        Paso(r"vuelva a introducir|re-enter password", "Repite la misma contraseña.", "Type the same password again."),
         Paso(
             r"nombre completo|full name",
-            "Escriba su nombre. Después vienen el nombre de usuario y su contraseña.",
+            "Escribe tu nombre. Después vienen el nombre de usuario y su contraseña.",
             "Type your name. The user name and its password come next.",
         ),
         Paso(
@@ -89,7 +89,7 @@ DEBIAN = Perfil(
         ),
         Paso(
             r"zona horaria|time zone|configurar el reloj",
-            "Elija su zona horaria. Después viene la preparación del disco, que es el paso delicado.",
+            "Elige tu zona horaria. Después viene la preparación del disco, que es el paso delicado.",
             "Choose your time zone. Disk preparation comes next; it is the delicate step.",
         ),
         Paso(
@@ -104,7 +104,7 @@ DEBIAN = Perfil(
         ),
         Paso(
             r"elija disco a particionar|select disk to partition",
-            "Elija el disco donde instalar. Todavía no se borra nada.",
+            "Elige el disco donde instalar. Todavía no se borra nada.",
             "Choose the disk to install to. Nothing is erased yet.",
         ),
         Paso(
@@ -124,10 +124,10 @@ DEBIAN = Perfil(
         ),
         Paso(
             r"r[eé]plica|mirror",
-            "Elija de dónde descargar los programas. deb.debian.org sirve en cualquier país.",
+            "Elige de dónde descargar los programas. deb.debian.org sirve en cualquier país.",
             "Choose where to download software from. deb.debian.org works in any country.",
         ),
-        Paso(r"proxy", "Si no sabe qué es, déjelo vacío y pulse Intro.", "If you do not know what it is, leave it empty and press Enter."),
+        Paso(r"proxy", "Si no sabes qué es, déjalo vacío y pulsa Intro.", "If you do not know what it is, leave it empty and press Enter."),
         Paso(
             r"selecci[oó]n de programas|software selection",
             "Espacio marca o desmarca cada conjunto. Intro continúa.",
@@ -135,7 +135,7 @@ DEBIAN = Perfil(
         ),
         Paso(
             r"cargador de arranque|boot loader",
-            "GRUB permite que el sistema arranque. En una máquina con un solo sistema, elija Sí y luego el disco.",
+            "GRUB permite que el sistema arranque. En una máquina con un solo sistema, elige Sí y luego el disco.",
             "GRUB lets the system start. In a machine with a single system, choose Yes and then the disk.",
         ),
         Paso(
@@ -156,37 +156,37 @@ WINDOWS = Perfil(
     pasos=(
         Paso(
             r"configuraci[oó]n de idioma|language settings",
-            "Elija el idioma y siga con el botón Siguiente. Después viene el teclado.",
+            "Elige el idioma y sigue con el botón Siguiente. Después viene el teclado.",
             "Choose the language and go on with the Next button. The keyboard comes next.",
         ),
         Paso(
             r"configuraci[oó]n del teclado|keyboard settings",
-            "Elija la distribución del teclado y siga con Siguiente.",
+            "Elige la distribución del teclado y sigue con Siguiente.",
             "Choose the keyboard layout and go on with Next.",
         ),
         Paso(
             r"opci[oó]n de (instalaci[oó]n|configuraci[oó]n)|select setup option",
-            "Elija instalar Windows 11. La casilla confirma que se eliminará todo en el disco que escoja.",
+            "Elige instalar Windows 11. La casilla confirma que se eliminará todo en el disco que escojas.",
             "Choose to install Windows 11. The checkbox confirms that everything on the chosen disk will be deleted.",
         ),
         Paso(
             r"clave (de|del) producto|product key",
-            "Si no tiene la clave a mano, elija «No tengo clave de producto».",
+            "Si no tienes la clave a mano, elige «No tengo clave de producto».",
             'If you do not have the key at hand, choose "I don\'t have a product key".',
         ),
         Paso(
             r"seleccionar (la )?imagen|select image|sistema operativo que",
-            "Elija la edición de Windows, según su licencia.",
+            "Elige la edición de Windows, según tu licencia.",
             "Choose the Windows edition, according to your licence.",
         ),
         Paso(
             r"t[eé]rminos de licencia|license terms",
-            "Lea los términos y elija Aceptar para seguir.",
+            "Lee los términos y elige Aceptar para seguir.",
             "Read the terms and choose Accept to go on.",
         ),
         Paso(
             r"ubicaci[oó]n para instalar|location to install|d[oó]nde quieres instalar",
-            "Elija el disco. En una máquina nueva hay un solo espacio sin asignar.",
+            "Elige el disco. En una máquina nueva hay un solo espacio sin asignar.",
             "Choose the disk. A new machine has a single unallocated space.",
         ),
         Paso(
@@ -199,7 +199,7 @@ WINDOWS = Perfil(
             "Se copia Windows. Tarda varios minutos y la máquina se reinicia sola.",
             "Windows is being copied. It takes several minutes and the machine restarts by itself.",
         ),
-        Paso(r"pa[ií]s o (la )?regi[oó]n|country or region", "Elija su país y siga con Sí.", "Choose your country and go on with Yes."),
+        Paso(r"pa[ií]s o (la )?regi[oó]n|country or region", "Elige tu país y sigue con Sí.", "Choose your country and go on with Yes."),
     ),
 )
 

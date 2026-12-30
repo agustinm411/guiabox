@@ -256,7 +256,7 @@ class Ventana(wx.Frame):
             elif not error:
                 self.app.decir(
                     elegir(
-                        "VirtualBox no tiene máquinas. Cree una en VirtualBox y pulse Actualizar.",
+                        "VirtualBox no tiene máquinas. Crea una en VirtualBox y pulsa Actualizar.",
                         "VirtualBox has no machines. Create one in VirtualBox and press Refresh.",
                     )
                 )
@@ -333,7 +333,7 @@ class Ventana(wx.Frame):
     def cortar(self) -> None:
         if dialogos.preguntar(
             self, elegir("Cortar la energía", "Cut the power"),
-            elegir("Es como desenchufar un equipo encendido: se puede perder lo que no se haya guardado y dañar una instalación en curso. ¿Continuar?",
+            elegir("Es como desenchufar un equipo encendido: puedes perder lo que no hayas guardado y dañar una instalación en curso. ¿Continuar?",
                    "This is like unplugging a running computer: unsaved work can be lost and an ongoing installation can be damaged. Continue?"),
             elegir("Cortar la energía", "Cut the power"), elegir("Cancelar", "Cancel"), wx.ICON_WARNING,
         ):  # fmt: skip
@@ -535,7 +535,7 @@ class Ventana(wx.Frame):
     def _cerrar(self, evento: wx.CloseEvent) -> None:
         if evento.CanVeto() and self.app.sesion and not dialogos.preguntar(
             self, "GuíaBox",
-            elegir("La máquina seguirá encendida, sin ventana. Puede volver a conectarse al abrir GuíaBox. ¿Cerrar?", "The machine will keep running without a window. You can connect again when you open GuíaBox. Close?"),
+            elegir("La máquina seguirá encendida, sin ventana. Puedes volver a conectarse al abrir GuíaBox. ¿Cerrar?", "The machine will keep running without a window. You can connect again when you open GuíaBox. Close?"),
             elegir("Cerrar GuíaBox", "Close GuíaBox"), elegir("Cancelar", "Cancel"),
         ):  # fmt: skip
             evento.Veto()
