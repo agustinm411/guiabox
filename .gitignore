@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+build/
+dist/
+terceros/
+tesseract/
+*.nvda-addon
+.sconsign.dblite
+.superpowers/
