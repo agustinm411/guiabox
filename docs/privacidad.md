@@ -1,0 +1,39 @@
+# Privacidad en GuíaBox
+
+Versión 0.1.0. Diciembre de 2026.
+
+GuíaBox no tiene servidores, cuentas, publicidad ni estadísticas de uso. Todo funciona en tu equipo, salvo una función opcional: la descripción con IA.
+
+## Inventario
+
+| Dato | Para qué | Dónde queda | Cuánto tiempo | Sale del equipo |
+|---|---|---|---|---|
+| Imagen de la pantalla de la máquina | Reconocer el texto | Memoria y un archivo temporal que se borra al leerlo | Hasta la captura siguiente | Solo si pides una descripción con IA |
+| Texto reconocido | Leerlo en voz alta | Memoria | Hasta cerrar la conexión | No |
+| Teclas que envías | Manejar la máquina | Memoria | Un instante | No |
+| Ajustes | Recordar tus preferencias, incluido el permiso para la IA | `%APPDATA%\GuiaBox\ajustes.json` | Hasta que los borres | No |
+| Clave de Anthropic | Usar tu cuenta | Administrador de credenciales de Windows | Hasta que la borres | Solo hacia Anthropic, para identificarte |
+| Registro de errores | Diagnosticar fallos, si lo activas | `%APPDATA%\GuiaBox\errores.log` | Hasta 1 MB; luego se reemplaza | No |
+
+El registro de errores no contiene textos de pantalla, teclas ni claves. Un fallo inesperado puede incluir rutas de archivos de tu equipo. Revísalo antes de compartirlo.
+
+## Descripción con IA
+
+* **Qué se envía:** una imagen de la pantalla de la máquina virtual y una instrucción fija que pide describirla.
+* **Cuándo:** cada vez que tú lo pides. Nunca de forma automática y nunca en modo privado.
+* **A quién:** a Anthropic, en Estados Unidos, con tu cuenta y tu clave.
+* **Permiso:** GuíaBox lo pide antes del primer envío. Puedes retirarlo en Herramientas, Ajustes.
+* **Qué hace Anthropic con la imagen:** lo definen sus condiciones, que puedes leer en <https://www.anthropic.com/legal/commercial-terms> y en su centro de privacidad, <https://privacy.claude.com/>.
+
+La imagen puede mostrar datos personales o contraseñas visibles. Activa el modo privado o no pidas la descripción en esas pantallas.
+
+## Borrar todo
+
+1. En el menú Inteligencia artificial, elige Borrar la clave.
+2. Desinstala GuíaBox desde la Configuración de Windows.
+3. Borra la carpeta `%APPDATA%\GuiaBox`.
+
+## Puntos que requieren revisión legal
+
+* El texto del permiso y de este documento.
+* La transferencia de imágenes a Estados Unidos según la ley chilena. La reforma de la Ley 21.719 empieza a regir el 15 de octubre de 2027.

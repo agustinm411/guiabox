@@ -24,7 +24,7 @@ ESPANOL = (
     "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/spa.traineddata",
     "6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464",
 )
-CLIENTE_NVDA = ("https://download.nvaccess.org/releases/stable/nvda_2026.3.3_controllerClient.zip", "")
+CLIENTE_NVDA = ("https://download.nvaccess.org/releases/stable/nvda_2026.3.3_controllerClient.zip", "b15fc9eb7b17a27a52f4b5999d6e116ed7a7299aff5370ee275b2cc99191fd4f")
 
 
 def bajar(origen: tuple[str, str], destino: Path) -> Path:

@@ -75,6 +75,7 @@ def test_voz_de_windows():
         voz = VozWindows()
         resultado.append(voz.decir("Hola", True))
         voz.callar()
+        voz.cerrar()
 
     hilo = threading.Thread(target=hablar)
     hilo.start()

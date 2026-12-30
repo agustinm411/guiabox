@@ -41,6 +41,22 @@ def porcentaje(texto: str) -> int | None:
     return valores[0] if len(valores) == 1 else None
 
 
+def avance(pantalla: Pantalla) -> int | None:
+    """Porcentaje escrito en la pantalla o, si no se leyó, el que muestra una barra de progreso."""
+    escrito = porcentaje(pantalla.texto)
+    if escrito is not None:
+        return escrito
+    for total in pantalla.franjas:
+        t = total.caja
+        if t.ancho < 15 * t.alto or any(c.isalpha() for c in pantalla.texto_en(t)):
+            continue
+        for parte in pantalla.franjas:
+            p = parte.caja
+            if abs(p.x - t.x) <= 2 and abs(p.y - t.y) <= 2 and abs(p.alto - t.alto) <= 2 and p.ancho < t.ancho:
+                return round(100 * p.ancho / t.ancho)
+    return None
+
+
 @dataclass(frozen=True)
 class Cambio:
     pantalla_nueva: bool = False
@@ -59,13 +75,13 @@ class Cambio:
 
 def comparar(antes: Pantalla | None, ahora: Pantalla, zonas: list[Caja]) -> Cambio:
     """Compara textos y descarta lo repetido, lo numérico y lo que solo es ruido del OCR."""
-    avance = porcentaje(ahora.texto)
+    actual = avance(ahora)
     if antes is None or antes.vacia:
-        return Cambio(not ahora.vacia, ahora.lineas, tuple(zonas), avance)
+        return Cambio(not ahora.vacia, ahora.lineas, tuple(zonas), actual)
     if antes.texto == ahora.texto:
-        return Cambio(zonas=tuple(zonas))
-    if avance == porcentaje(antes.texto):
-        avance = None
+        return Cambio(zonas=tuple(zonas), porcentaje=actual if actual != avance(antes) else None)
+    if actual == avance(antes):
+        actual = None
     viejas = list(antes.lineas)
     nuevas: list[Linea] = []
     for linea in ahora.lineas:
@@ -84,7 +100,7 @@ def comparar(antes: Pantalla | None, ahora: Pantalla, zonas: list[Caja]) -> Camb
     letras = sum(len(linea.texto) for linea in ahora.lineas) or 1
     proporcion = sum(len(linea.texto) for linea in nuevas) / letras
     otra = len(nuevas) >= 2 and proporcion > 0.6 or titulo(antes) != titulo(ahora) and proporcion > 0.4
-    return Cambio(otra, tuple(nuevas), tuple(zonas), avance)
+    return Cambio(otra, tuple(nuevas), tuple(zonas), actual)
 
 
 # --- partes de una pantalla ----------------------------------------------------

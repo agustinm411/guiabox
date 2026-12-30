@@ -86,11 +86,11 @@ class Servidor:
         import win32file
         import win32pipe
 
-        RECHAZAR_REMOTOS = 0x8
+        RECHAZAR_REMOTOS, PRIMERA_INSTANCIA = 0x8, 0x00080000
         try:
             tuberia = win32pipe.CreateNamedPipe(
                 self._nombre,
-                win32pipe.PIPE_ACCESS_DUPLEX | win32file.FILE_FLAG_FIRST_PIPE_INSTANCE,
+                win32pipe.PIPE_ACCESS_DUPLEX | PRIMERA_INSTANCIA,
                 win32pipe.PIPE_TYPE_BYTE | win32pipe.PIPE_READMODE_BYTE | win32pipe.PIPE_WAIT | RECHAZAR_REMOTOS,
                 1,
                 65536,

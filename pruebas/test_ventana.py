@@ -57,6 +57,14 @@ class Banco:
         self.app.sesion.INTERVALO = 0.05
         self.foco = self.v.texto
 
+    def ir_a(self, texto):
+        """Pone el cursor en un texto; en Windows las posiciones no coinciden con el valor."""
+        for renglon, linea in enumerate(self.v.texto.GetValue().split("\n")):
+            if texto in linea:
+                self.v.texto.SetInsertionPoint(self.v.texto.XYToPosition(linea.index(texto), renglon))
+                return renglon
+        raise AssertionError(texto)
+
     def tecla(self, codigo, control=False, mayus=False):
         evento = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
         evento.SetKeyCode(codigo)
@@ -128,7 +136,7 @@ def test_modo_lectura_no_envia_nada_y_control_si(banco):
 def test_ordenes_de_lectura(banco):
     b = banco()
     b.conectar()
-    b.v.texto.SetInsertionPoint(b.v.texto.GetValue().index("Santiago"))
+    b.ir_a("Santiago")
     assert b.orden("E") == "S mayúscula, a, n, t, i, a, g, o"
     assert "Isla de Pascua" in b.orden("L")
     assert b.orden("O") == "Probablemente activo: Santiago de Chile."
@@ -151,8 +159,7 @@ def test_el_cursor_se_mantiene_al_cambiar_la_pantalla(banco):
     b = banco("arranque_a")
     b.conectar()
     texto = b.v.texto.GetValue()
-    b.v.texto.SetInsertionPoint(texto.index("Help"))
-    renglon = b.v.texto.PositionToXY(b.v.texto.GetInsertionPoint())[2]
+    renglon = b.ir_a("Help")
     b.vbox.actual = "arranque_cuenta"
     b.hasta(lambda: "in 28" in b.v.texto.GetValue())
     assert b.v.texto.GetLineText(b.v.texto.PositionToXY(b.v.texto.GetInsertionPoint())[2]) == texto.split("\n")[renglon]
@@ -179,7 +186,7 @@ def test_clic_en_la_palabra(banco, monkeypatch):
     b = banco()
     b.conectar()
     b.app.sesion._hacer_clic = lambda uuid, x, y: clics.append((x, y))
-    b.v.texto.SetInsertionPoint(b.v.texto.GetValue().index("Pascua"))
+    b.ir_a("Pascua")
     b.orden("C")
     b.hasta(lambda: clics)
     palabra = next(p for linea in b.app.sesion.pantalla.lineas for p in linea.palabras if p.texto == "Pascua")

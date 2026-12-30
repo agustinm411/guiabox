@@ -500,7 +500,7 @@ class Sesion:
         partes = []
         avance = self._avance(cambio.porcentaje) if cambio.porcentaje is not None else ""
         # Durante una copia los nombres de archivo cambian sin parar: solo acompañan a un avance.
-        copiando = cambios.porcentaje(pantalla.texto) is not None and len(cambio.lineas) <= 2
+        copiando = cambios.avance(pantalla) is not None and len(cambio.lineas) <= 2
         # En modo privado lo escrito podría verse en pantalla: solo se anuncian foco y pantallas nuevas.
         if cambio.lineas and not self.privado:
             lineas = [linea.texto for linea in cambio.lineas]

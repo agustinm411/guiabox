@@ -137,3 +137,16 @@ def test_foco_con_marco_sintetico(antes, despues, texto):
 
 def test_riesgo_en_windows_sintetico():
     assert riesgo.frases_de_riesgo(_windows()[1].texto)
+
+
+@pytest.mark.parametrize("nombre,valor", [("avance_36", 36), ("avance_43", 43), ("sistema_base", 48)])
+def test_avance_por_la_barra_aunque_falte_el_numero(nombre, valor):
+    from dataclasses import replace
+
+    _, p = leida(nombre)
+    sin_numero = tuple(linea for linea in p.lineas if "%" not in linea.texto)
+    assert cambios.avance(replace(p, lineas=sin_numero)) == valor
+
+
+def test_sin_barra_no_hay_avance():
+    assert all(cambios.avance(leida(n)[1]) is None for n in ("zona_horaria", "nombre_campo", "clave_campo", "disco_metodo"))

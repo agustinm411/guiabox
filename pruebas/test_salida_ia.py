@@ -25,6 +25,9 @@ class Falso:
     def callar(self):
         self.callado += 1
 
+    def cerrar(self):
+        pass
+
 
 @pytest.fixture
 def voz():

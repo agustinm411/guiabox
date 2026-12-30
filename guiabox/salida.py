@@ -119,6 +119,14 @@ class VozWindows:
         if self._voz is not None:
             self.decir("", True)
 
+    def cerrar(self) -> None:
+        """Suelta la voz en el mismo hilo que la creó; si no, Windows puede impedir el cierre."""
+        if self._voz is not None:
+            import pythoncom
+
+            self._voz = None
+            pythoncom.CoUninitialize()
+
 
 class Anunciador:
     """Cola de anuncios en un hilo propio. Lo urgente interrumpe; lo demás espera y se agrupa."""
@@ -177,6 +185,7 @@ class Anunciador:
             pendiente, tomados = None, 1
             try:
                 if texto == "":
+                    self.respaldo.cerrar()
                     return
                 if texto is None:
                     self.nvda.callar()
