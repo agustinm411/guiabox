@@ -8,6 +8,7 @@ GuíaBox lee en voz alta la pantalla de una máquina virtual de VirtualBox y te 
 
 * GuíaBox reconoce el texto a partir de la imagen. Puede equivocarse o saltarse algo.
 * Cuando deduce qué opción está activa, dice «probablemente». Es una ayuda, no una certeza.
+* Esta versión lee solo la imagen de la pantalla. No usa el puerto serie virtual.
 * GuíaBox nunca decide por ti. En las pantallas donde podrías borrar datos, pide tu confirmación.
 * No reconoce todas las pantallas de riesgo: depende de leer bien el texto. Antes de borrar un disco, lee la pantalla completa.
 
@@ -111,16 +112,24 @@ Si la pantalla habla de borrar, formatear o particionar, GuíaBox no envía de i
 * **No enviar.** Es la respuesta inicial.
 * **Enviar a la máquina.**
 
-También pregunta cuando no pudo leer la pantalla. Si la pantalla cambia mientras decides, GuíaBox no envía la tecla y te avisa. Lo que hayas escrito detrás de esa tecla se descarta.
+También pregunta cuando:
+
+* no pudo leer la pantalla;
+* la pantalla no deja de cambiar;
+* la tecla anterior todavía no produjo ningún cambio visible.
+
+Al abrirse, el diálogo ignora durante un instante lo que ya venías escribiendo. Espera a oírlo antes de responder. Si la pantalla cambia mientras decides, GuíaBox no envía la tecla y te avisa.
+
+Queda un margen de décimas de segundo entre la última comprobación y el envío. En una pantalla que cambia sola, espera a que se detenga.
 
 ## Modo privado
 
 Actívalo con Control + Mayúsculas + P antes de escribir una contraseña. Mientras está activo:
 
-* GuíaBox no anuncia los cambios que podrían mostrar lo que escribes. Sí anuncia la opción activa y las pantallas nuevas.
+* GuíaBox no anuncia lo que escribes. De un campo ya escrito dice solo «Campo de texto». Sí anuncia los botones, las opciones y las pantallas nuevas.
 * No se envía ninguna captura a la IA.
 
-La orden de leer la pantalla completa sigue funcionando, porque la pides tú.
+Las órdenes de lectura siguen funcionando, porque las pides tú. Si la contraseña está a la vista, leer la pantalla completa la dirá.
 
 ## Describir la pantalla con IA
 

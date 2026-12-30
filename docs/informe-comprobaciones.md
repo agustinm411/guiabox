@@ -16,10 +16,11 @@ Recorrido en GitHub Actions, con VirtualBox 7.2.24 sobre Ubuntu 24.04 y la image
 
 | Medida | Mediana |
 |---|---|
-| Capturar la pantalla | 62 ms |
-| Enviar una tecla | 66 ms |
-| Leer la memoria de texto (`vgatext`) | 44 ms |
-| Consultar el estado | 89 ms |
+| Capturar la pantalla | 53 a 62 ms |
+| Enviar una tecla | 62 a 66 ms |
+| Leer la memoria de texto (`vgatext`) | 42 a 44 ms |
+| Consultar el estado | 74 a 89 ms |
+| De la flecha al anuncio de la opción nueva | 1,2 a 1,4 s, una sola medición por recorrido |
 
 No se midió la interfaz COM, porque estas órdenes bastan: el mayor retraso está en el OCR.
 
@@ -56,7 +57,7 @@ La medición usó cinco pantallas y tardó entre 0,2 y 0,9 segundos en cada una.
 |---|---|
 | 1. Instalar Debian y Windows 11 sin ayuda visual | Sin probar por personas |
 | 2. Lo logran una persona principiante y una con experiencia | Sin probar |
-| 3. Ninguna acción de riesgo sale sin confirmación | Pasa en pruebas automáticas. Depende de reconocer el riesgo en el texto |
+| 3. Ninguna acción de riesgo sale sin confirmación | Pasa en pruebas automáticas. No es una garantía: depende de reconocer el riesgo en el texto y queda un margen de décimas de segundo entre la última comprobación y el envío |
 | 4. Manejo completo con teclado y NVDA | NVDA_ESTADO |
 | 5. Releer y salir del modo control en todo momento | Pasa en pruebas automáticas |
 | 6. El complemento funciona con la aplicación abierta | NVDA_ESTADO |

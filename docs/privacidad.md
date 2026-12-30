@@ -15,6 +15,8 @@ GuíaBox no tiene servidores, cuentas, publicidad ni estadísticas de uso. Todo 
 | Clave de Anthropic | Usar tu cuenta | Administrador de credenciales de Windows | Hasta que la borres | Solo hacia Anthropic, para identificarte |
 | Registro de errores | Diagnosticar fallos, si lo activas | `%APPDATA%\GuiaBox\errores.log` | Hasta 1 MB; luego se reemplaza | No |
 
+GuíaBox entrega las teclas a VirtualBox como parámetros de su programa `VBoxManage`. Durante ese instante, otro programa de tu misma cuenta, o un registro de procesos que tu organización tenga activado, podría verlas. Eso incluye las contraseñas que escribas en modo control.
+
 El registro de errores no contiene textos de pantalla, teclas ni claves. Un fallo inesperado puede incluir rutas de archivos de tu equipo. Revísalo antes de compartirlo.
 
 ## Descripción con IA

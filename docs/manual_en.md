@@ -8,6 +8,7 @@ GuíaBox reads the screen of a VirtualBox virtual machine aloud and lets you con
 
 * GuíaBox recognises text from the image. It can make mistakes or miss something.
 * When it works out which option is active, it says "probably". It is a hint, not a certainty.
+* This version only reads the image of the screen. It does not use the virtual serial port.
 * GuíaBox never decides for you. On screens where you could erase data, it asks for your confirmation.
 * It does not recognise every risky screen: that depends on reading the text correctly. Before you erase a disk, read the whole screen.
 
@@ -111,16 +112,24 @@ If the screen talks about erasing, formatting or partitioning, GuíaBox does not
 * **Do not send.** This is the initial answer.
 * **Send to the machine.**
 
-It also asks when it could not read the screen. If the screen changes while you decide, GuíaBox does not send the key and tells you. Anything you typed after that key is discarded.
+It also asks when:
+
+* it could not read the screen;
+* the screen keeps changing;
+* the previous key has not produced any visible change yet.
+
+When it opens, the dialog briefly ignores what you were already typing. Wait until you hear it before you answer. If the screen changes while you decide, GuíaBox does not send the key and tells you.
+
+There is a gap of tenths of a second between the last check and the key being sent. If a screen is changing by itself, wait until it stops.
 
 ## Private mode
 
 Turn it on with Control + Shift + P before typing a password. While it is on:
 
-* GuíaBox does not announce changes that could reveal what you type. It does announce the active option and new screens.
+* GuíaBox does not announce what you type. For a field you already filled in it only says "Text field". It does announce buttons, options and new screens.
 * No screenshot is sent to the AI.
 
-The command that reads the whole screen still works, because you are the one asking.
+The reading commands still work, because you are the one asking. If the password is visible, reading the whole screen will say it.
 
 ## Describe the screen with AI
 

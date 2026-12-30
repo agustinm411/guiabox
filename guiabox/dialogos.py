@@ -168,6 +168,16 @@ class Dialogo(wx.Dialog):
         control.SetName(etiqueta.replace("&", ""))
         return self.agregar(control)
 
+    def botones(self, *opciones: tuple[int, str]) -> None:
+        """Con texto propio: los de wxWidgets salen en inglés."""
+        fila = wx.BoxSizer(wx.HORIZONTAL)
+        for numero, (id, texto) in enumerate(opciones):
+            boton = wx.Button(self, id, texto)
+            fila.Add(boton, 0, wx.ALL, 4)
+            if numero == 0:
+                boton.SetDefault()
+        self.caja.Add(fila, 0, wx.ALIGN_RIGHT | wx.ALL, 4)
+
     def terminar(self) -> None:
         self.SetSizerAndFit(self.caja)
         self.SetMinSize(self.GetSize())
@@ -179,7 +189,7 @@ class Texto(Dialogo):
     def __init__(self, padre, titulo: str, texto: str, autovoz) -> None:
         super().__init__(padre, titulo, autovoz)
         campo = self.texto_largo(titulo, texto, 360)
-        self.agregar(self.CreateButtonSizer(wx.CLOSE))
+        self.botones((wx.ID_CLOSE, elegir("Cerrar", "Close")))
         self.SetEscapeId(wx.ID_CLOSE)
         self.terminar()
         campo.SetFocus()
@@ -234,7 +244,7 @@ class DialogoAjustes(Dialogo):
             )
         )
         self.consentimiento.SetValue(ajustes.consentimiento_ia)
-        self.agregar(self.CreateButtonSizer(wx.OK | wx.CANCEL))
+        self.botones((wx.ID_OK, elegir("Guardar", "Save")), (wx.ID_CANCEL, elegir("Cancelar", "Cancel")))
         self.terminar()
         self.listas["nivel"].SetFocus()
 

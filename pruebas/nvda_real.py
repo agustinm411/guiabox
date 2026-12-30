@@ -173,7 +173,16 @@ def main() -> int:
     mostrar("disco_confirmar_si")
     espera("aviso de riesgo", lambda: "podría borrar datos" in dicho_desde(inicio), 20, lambda: dicho_desde(inicio))
     antes = teclas()
+    abierto = marca()
+
+    def dicho_tras(texto):
+        return texto in dicho_desde(abierto)
+
     al_pulsar("diálogo de confirmación leído por NVDA", "intro", "Confirmar acción de riesgo", "escribir los cambios", "No enviar")
+    pulsar("tab")  # escrita a ciegas: el diálogo la descarta
+    pulsar("intro")
+    espera("lo escrito a ciegas no responde", lambda: teclas() == antes and not dicho_tras("No envié"), 1)
+    time.sleep(1.5)
     al_pulsar("no enviar por defecto", "intro", "No envié la tecla")
     espera("ninguna tecla salió", lambda: teclas() == antes, 1, lambda: str(teclas()))
 
