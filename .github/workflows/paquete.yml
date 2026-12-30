@@ -1,0 +1,71 @@
+name: Paquete
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths-ignore: ["docs/decisiones/**", "README*", "CHANGELOG.md"]
+permissions:
+  contents: read
+concurrency:
+  group: paquete-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env: { PYTHONUTF8: "1" }
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: pyproject.toml }
+      - run: pip install . pyinstaller==6.22.3 markdown scons pefile
+      - run: pip uninstall -y guiabox
+      - run: python empaquetar/preparar.py
+      - run: python empaquetar/generar.py
+      - run: pyinstaller --noconfirm --distpath dist --workpath build/pyi empaquetar/guiabox.spec
+      - name: Instalador
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Select-Object -Last 3 }
+          $version = python -c "import guiabox; print(guiabox.VERSION)"
+          & $iscc /Q "/DVersion=$version" empaquetar\instalador.iss
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Complemento de NVDA
+        working-directory: complemento
+        run: |
+          choco install gettext -y --no-progress | Select-Object -Last 2
+          $env:Path += ";$env:ProgramFiles\gettext-iconv\bin;C:\Program Files\Git\usr\bin"
+          scons
+          Copy-Item *.nvda-addon ..\dist\
+      - name: Instalar en silencio y autocomprobar
+        run: |
+          $i = (Get-ChildItem dist\*-instalador.exe).FullName
+          Start-Process $i -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/CURRENTUSER","/DIR=C:\guiabox-instalado" -Wait
+          $p = Start-Process C:\guiabox-instalado\GuiaBox.exe -ArgumentList "--comprobar","informe.txt" -Wait -PassThru
+          Get-Content informe.txt
+          exit $p.ExitCode
+      - name: Resumen
+        run: |
+          Get-ChildItem dist -File | ForEach-Object { "{0}  {1:N1} MB  {2}" -f $_.Name, ($_.Length / 1MB), (Get-FileHash $_).Hash }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: GuiaBox-windows
+          path: |
+            dist/*-instalador.exe
+            dist/*.nvda-addon
+      - name: Recorrido con NVDA real
+        run: |
+          curl.exe -fsSL -o nvda.exe https://github.com/nvaccess/nvda/releases/download/release-2026.3.3/nvda_2026.3.3.exe
+          Start-Process .\nvda.exe -ArgumentList "--create-portable-silent","--portable-path=C:\nvda" -Wait
+          New-Item -ItemType Directory -Force C:\recorrido\vbox | Out-Null
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /out:C:\recorrido\vbox\VBoxManage.exe pruebas\VBoxManageFalso.cs
+          python pruebas\nvda_real.py C:\nvda C:\guiabox-instalado\GuiaBox.exe (Get-ChildItem dist\*.nvda-addon).FullName C:\recorrido
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: recorrido-nvda, path: "C:/recorrido/*.log", if-no-files-found: ignore }
+      - name: Desinstalar
+        run: |
+          Start-Process C:\guiabox-instalado\unins000.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait
+          Start-Sleep 3
+          if (Test-Path C:\guiabox-instalado\GuiaBox.exe) { throw "quedaron archivos" }
