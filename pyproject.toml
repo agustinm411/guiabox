@@ -32,3 +32,10 @@ ignore = ["E501", "B905"]
 
 [tool.pytest.ini_options]
 testpaths = ["pruebas"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["guiabox"]

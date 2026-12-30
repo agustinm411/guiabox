@@ -10,3 +10,8 @@ tesseract/
 *.nvda-addon
 .sconsign.dblite
 .superpowers/
+complemento/addon/doc/es/
+complemento/addon/doc/style.css
+complemento/addon/**/*.html
+complemento/addon/**/manifest.ini
+complemento/addon/**/*.mo
