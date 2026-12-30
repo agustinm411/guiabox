@@ -98,10 +98,17 @@ def teclas() -> list[str]:
 def al_frente(titulo: str) -> None:
     def buscar():
         halladas = []
-        win32gui.EnumWindows(lambda h, _: titulo in win32gui.GetWindowText(h) and win32gui.IsWindowVisible(h) and halladas.append(h), None)
+        win32gui.EnumWindows(
+            lambda h, _: titulo in win32gui.GetWindowText(h) and win32gui.IsWindowVisible(h) and halladas.append(h) or True, None
+        )
         return halladas
 
-    if espera(f"ventana «{titulo}»", buscar, 40) and buscar()[0] != win32gui.GetForegroundWindow():
+    if not espera(f"ventana «{titulo}»", buscar, 40):
+        return
+    limite = time.monotonic() + 4
+    while win32gui.GetForegroundWindow() not in buscar() and time.monotonic() < limite:
+        time.sleep(0.2)
+    if win32gui.GetForegroundWindow() not in buscar():
         win32api.keybd_event(0x12, 0, 0, 0)  # Windows solo cede el primer plano tras una pulsación
         try:
             win32gui.SetForegroundWindow(buscar()[0])
@@ -142,12 +149,16 @@ def main() -> int:
     time.sleep(5)
     al_pulsar("complemento sin la aplicación", "insert+control+mayus+f9", "GuíaBox no está abierto")
 
+    datos = Path(os.environ["APPDATA"]) / "GuiaBox"
+    datos.mkdir(parents=True, exist_ok=True)
+    (datos / "ajustes.json").write_text('{"idioma": "es"}', encoding="utf-8")
     entorno = os.environ | {"VBOX_FALSO": str(FALSO), "VBOX_MSI_INSTALL_PATH": str(FALSO)}
     inicio = marca()
     app = subprocess.Popen([str(PROGRAMA)], env=entorno)
     al_frente("GuíaBox")
     espera("lista anunciada", lambda: "Debian de prueba, apagada" in dicho_desde(inicio), 40, lambda: dicho_desde(inicio))
     print(f"       NVDA: {dicho_desde(inicio)[:900]!r}")
+    espera("nada sin nombre al abrir", lambda: "desconocido" not in dicho_desde(inicio), 1, lambda: dicho_desde(inicio))
 
     al_pulsar("encender y leer la pantalla", "intro", "Santiago de Chile", "Probablemente activo", segundos=40)
     al_pulsar("flecha abajo lee otra línea", "abajo", "horaria")

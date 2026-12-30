@@ -133,6 +133,7 @@ class Ventana(wx.Frame):
         caja.Add(wx.StaticText(panel, label=titulo), 0, wx.BOTTOM, 4)
         self.lista = wx.ListBox(panel, style=wx.LB_SINGLE)
         self.lista.SetName(titulo.replace("&", "").rstrip(":"))
+        self._llenar_lista(elegir("Buscando máquinas…", "Looking for machines…"))
         self.lista.Bind(wx.EVT_LISTBOX_DCLICK, lambda e: self.conectar())
         self.lista.Bind(wx.EVT_LISTBOX, self._elegida)
         caja.Add(self.lista, 1, wx.EXPAND)
@@ -246,13 +247,15 @@ class Ventana(wx.Frame):
                 if not self.app.vbox.version_probada(version) and not getattr(self, "_version_dicha", False):
                     self._version_dicha = True
                     self.app.decir(t("vbox_no_probada", version=version.split("r")[0]))
-            self.lista.Set([f"{m.nombre}, {self._estado(m.estado)}" for m in self.maquinas])
+            self._llenar_lista(elegir("Sin máquinas", "No machines"))
             if self.maquinas:
                 iguales = [i for i, m in enumerate(self.maquinas) if anterior and m.uuid == anterior.uuid]
                 self.lista.SetSelection(iguales[0] if iguales else 0)
                 if anunciar and self.app.sesion is None:
                     n = len(self.maquinas)
-                    self.app.decir(elegir(f"{n} máquinas. ", f"{n} machines. ") + self.lista.GetStringSelection())
+                    cantidad = elegir("1 máquina.", "1 machine.") if n == 1 else elegir(f"{n} máquinas.", f"{n} machines.")
+                    # Con el foco en la lista, el lector ya lee la máquina elegida.
+                    self.app.decir(cantidad if self.FindFocus() is self.lista else f"{cantidad} {self.lista.GetStringSelection()}")
             elif not error:
                 self.app.decir(
                     elegir(
@@ -263,6 +266,11 @@ class Ventana(wx.Frame):
             self._elegida()
 
         self._aparte(trabajo, despues)
+
+    def _llenar_lista(self, vacia: str) -> None:
+        """Una lista nunca queda sin elementos: los lectores dirían «desconocido»."""
+        self.lista.Set([f"{m.nombre}, {self._estado(m.estado)}" for m in self.maquinas] or [vacia])
+        self.lista.SetSelection(0)
 
     @staticmethod
     def _estado(estado: str) -> str:

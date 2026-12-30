@@ -41,7 +41,7 @@ class Banco:
         self.v.Show()
         self.foco = self.v.lista
         monkeypatch.setattr(self.v, "FindFocus", lambda: self.foco)
-        self.hasta(lambda: self.v.lista.GetCount())
+        self.hasta(lambda: self.v.maquinas)
 
     def hasta(self, condicion, segundos=8):
         limite = time.monotonic() + segundos
@@ -304,3 +304,15 @@ def test_controles_con_nombre(banco):
                 assert nombre(control).split(",")[0]
     for d in ventanas[1:]:
         d.Destroy()
+
+
+def test_la_lista_nunca_queda_vacia(wxapp, monkeypatch, tmp_path):
+    b = Banco(wxapp, monkeypatch, tmp_path)
+    b.vbox.listar = lambda: []
+    b.v.actualizar()
+    b.hasta(lambda: not b.v.maquinas)
+    assert b.v.lista.GetStrings() == ["Sin máquinas"]
+    assert not b.v.boton_conectar.IsEnabled()
+    b.v.conectar()
+    assert b.app.sesion is None
+    b.v.Destroy()
