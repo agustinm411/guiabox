@@ -51,6 +51,10 @@ La medición usó cinco pantallas y tardó entre 0,2 y 0,9 segundos en cada una.
 
 **OCR de Windows:** la prueba lee un menú en inglés en un Windows real. No se comparó su acierto en español.
 
+## Programa instalado y NVDA
+
+En un Windows de GitHub Actions se construyó el instalador, se instaló en silencio, se autocomprobó, se recorrió con un NVDA portátil y teclas reales, y se desinstaló. VirtualBox se reemplazó por un programa que muestra capturas reales. Se revisó el registro de voz de NVDA, no el sonido.
+
 ## Requisitos del plan y su estado
 
 | Criterio de aceptación | Estado |
@@ -58,9 +62,9 @@ La medición usó cinco pantallas y tardó entre 0,2 y 0,9 segundos en cada una.
 | 1. Instalar Debian y Windows 11 sin ayuda visual | Sin probar por personas |
 | 2. Lo logran una persona principiante y una con experiencia | Sin probar |
 | 3. Ninguna acción de riesgo sale sin confirmación | Pasa en pruebas automáticas. No es una garantía: depende de reconocer el riesgo en el texto y queda un margen de décimas de segundo entre la última comprobación y el envío |
-| 4. Manejo completo con teclado y NVDA | NVDA_ESTADO |
+| 4. Manejo completo con teclado y NVDA | Pasa un recorrido automático con NVDA 2026.3.3: lista, lectura, modo control, diálogo de riesgo, ayuda, menú y cierre. Falta una persona |
 | 5. Releer y salir del modo control en todo momento | Pasa en pruebas automáticas |
-| 6. El complemento funciona con la aplicación abierta | NVDA_ESTADO |
+| 6. El complemento funciona con la aplicación abierta | Pasa con NVDA 2026.3.3: estado, leer, nivel e IA sin permiso, y el aviso con la aplicación cerrada. No se probó la versión mínima declarada, 2026.1 |
 | 7. Funciona sin complemento y sin NVDA | Lógica probada. Falta oír la voz de Windows: el equipo de pruebas no tiene audio |
 
 ## Falta comprobar
