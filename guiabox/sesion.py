@@ -57,7 +57,7 @@ class Pregunta:
 class Sesion:
     INTERVALO = 0.6
     ASENTAR = 0.18
-    PAUSA_ESCRITURA = 0.35
+    PAUSA_ESCRITURA = 0.15
     TRAS_CONFIRMAR = 0.6
     ESPERA_EFECTO = 1.8
     REVISAR_ESTADO = 2.5

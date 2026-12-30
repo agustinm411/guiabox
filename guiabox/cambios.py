@@ -52,6 +52,8 @@ def avance(pantalla: Pantalla) -> int | None:
             continue
         for parte in pantalla.franjas:
             p = parte.caja
+            if max(abs(x - y) for x, y in zip(parte.color, total.color)) < 60:
+                continue  # del mismo color: un campo de texto, no una barra
             if abs(p.x - t.x) <= 2 and abs(p.y - t.y) <= 2 and abs(p.alto - t.alto) <= 2 and p.ancho < t.ancho:
                 return round(100 * p.ancho / t.ancho)
     return None

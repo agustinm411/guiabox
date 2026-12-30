@@ -149,4 +149,7 @@ def test_avance_por_la_barra_aunque_falte_el_numero(nombre, valor):
 
 
 def test_sin_barra_no_hay_avance():
-    assert all(cambios.avance(leida(n)[1]) is None for n in ("zona_horaria", "nombre_campo", "clave_campo", "disco_metodo"))
+    from dataclasses import replace
+
+    for nombre in ("zona_horaria", "nombre_campo", "clave_campo", "disco_metodo", "casilla_b"):
+        assert cambios.avance(replace(leida(nombre)[1], lineas=())) is None, nombre

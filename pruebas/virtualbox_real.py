@@ -91,9 +91,9 @@ def instalador() -> None:
 
     def esperar(nombre: str, texto: str, segundos: float) -> None:
         limite = time.monotonic() + segundos
-        while time.monotonic() < limite and not any(texto in d for d in dicho):
+        while time.monotonic() < limite and not any(texto.lower() in d.lower() for d in dicho):
             time.sleep(0.2)
-        revisar(nombre, any(texto in d for d in dicho))
+        revisar(nombre, any(texto.lower() in d.lower() for d in dicho))
         if sesion._imagen:
             sesion._imagen.save(CARPETA / f"{nombre.replace(' ', '_')}.png")
         dicho.clear()
