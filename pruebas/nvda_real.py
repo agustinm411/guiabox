@@ -19,6 +19,7 @@ from pathlib import Path
 import win32api
 import win32con
 import win32gui
+from PIL import ImageGrab
 
 NVDA, PROGRAMA, COMPLEMENTO, TRABAJO = (Path(p).resolve() for p in sys.argv[1:5])
 CAPTURAS = Path(__file__).resolve().parent / "capturas"
@@ -54,7 +55,7 @@ def marca() -> int:
     return len(REGISTRO.read_text(encoding="utf-8", errors="replace"))
 
 
-def espera(nombre: str, condicion, segundos: float = 20, detalle=lambda: "") -> bool:
+def espera(nombre: str, condicion, segundos: float = 10, detalle=lambda: "") -> bool:
     limite = time.monotonic() + segundos
     while time.monotonic() < limite:
         if condicion():
@@ -63,10 +64,14 @@ def espera(nombre: str, condicion, segundos: float = 20, detalle=lambda: "") -> 
         time.sleep(0.2)
     print(f"FALLA  {nombre}\n       {detalle()}", flush=True)
     fallos.append(nombre)
+    try:
+        ImageGrab.grab().save(TRABAJO / f"fallo_{len(fallos):02}.png")
+    except OSError as error:
+        print("       sin captura:", error)
     return False
 
 
-def al_pulsar(nombre: str, tecla: str, *textos: str, segundos: float = 20) -> None:
+def al_pulsar(nombre: str, tecla: str, *textos: str, segundos: float = 10) -> None:
     """Pulsa y espera a que NVDA diga todos los textos."""
     inicio = marca()
     pulsar(tecla)
@@ -131,7 +136,9 @@ def main() -> int:
     preparar_nvda()
     nvda = subprocess.Popen([str(NVDA / "nvda.exe"), "-f", str(REGISTRO), "-l", "10"])
     dll = ctypes.WinDLL(str(PROGRAMA.parent / "_internal" / "nvdaControllerClient.dll"))
-    espera("NVDA en marcha", lambda: dll.nvdaController_testIfRunning() == 0, 90)
+    if not espera("NVDA en marcha", lambda: dll.nvdaController_testIfRunning() == 0, 60):
+        nvda.kill()
+        return 1
     time.sleep(5)
     al_pulsar("complemento sin la aplicación", "insert+control+mayus+f9", "GuíaBox no está abierto")
 

@@ -54,17 +54,30 @@ jobs:
           path: |
             dist/*-instalador.exe
             dist/*.nvda-addon
-      - name: Recorrido con NVDA real
+      - name: Crear NVDA portátil
+        timeout-minutes: 3
         run: |
           curl.exe -fsSL -o nvda.exe https://github.com/nvaccess/nvda/releases/download/release-2026.3.3/nvda_2026.3.3.exe
-          Start-Process .\nvda.exe -ArgumentList "--create-portable-silent","--portable-path=C:\nvda" -Wait
+          # Sin -Wait: ese modificador espera también a los procesos hijos.
+          $p = Start-Process .\nvda.exe -ArgumentList "--create-portable-silent","--portable-path=C:\nvda" -PassThru
+          $limite = (Get-Date).AddSeconds(120)
+          while (-not $p.HasExited -and (Get-Date) -lt $limite) { Start-Sleep 1 }
+          "terminó: $($p.HasExited)"
+          Get-ChildItem C:\nvda | Select-Object -First 40 Name | Out-String
+          Get-Process nvda* | Out-String
+          Test-Path C:\nvda\nvda.exe
+      - name: Recorrido con NVDA real
+        timeout-minutes: 5
+        run: |
           New-Item -ItemType Directory -Force C:\recorrido\vbox | Out-Null
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /out:C:\recorrido\vbox\VBoxManage.exe pruebas\VBoxManageFalso.cs
-          python pruebas\nvda_real.py C:\nvda C:\guiabox-instalado\GuiaBox.exe (Get-ChildItem dist\*.nvda-addon).FullName C:\recorrido
+          python -u pruebas\nvda_real.py C:\nvda C:\guiabox-instalado\GuiaBox.exe (Get-ChildItem dist\*.nvda-addon).FullName C:\recorrido
       - if: always()
         uses: actions/upload-artifact@v7
-        with: { name: recorrido-nvda, path: "C:/recorrido/*.log", if-no-files-found: ignore }
+        with: { name: recorrido-nvda, path: "C:/recorrido/*.*", if-no-files-found: ignore }
       - name: Desinstalar
+        if: ${{ !cancelled() }}
+        timeout-minutes: 2
         run: |
           Start-Process C:\guiabox-instalado\unins000.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait
           Start-Sleep 3

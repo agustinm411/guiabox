@@ -23,7 +23,7 @@ El registro de errores no contiene textos de pantalla, teclas ni claves. Un fall
 * **Cuándo:** cada vez que tú lo pides. Nunca de forma automática y nunca en modo privado.
 * **A quién:** a Anthropic, en Estados Unidos, con tu cuenta y tu clave.
 * **Permiso:** GuíaBox lo pide antes del primer envío. Puedes retirarlo en Herramientas, Ajustes.
-* **Qué hace Anthropic con la imagen:** lo definen sus condiciones, que puedes leer en <https://www.anthropic.com/legal/commercial-terms> y en su centro de privacidad, <https://privacy.claude.com/>.
+* **Qué hace Anthropic con la imagen:** según su [centro de privacidad](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data), consultado el 30 de diciembre de 2026, borra lo enviado por esta vía dentro de 30 días, salvo excepciones. Lo marcado como infracción de sus normas puede quedar hasta 2 años. Su [documentación](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention) dice que no entrena modelos con esos datos sin tu permiso. Lee las condiciones vigentes en <https://www.anthropic.com/legal/commercial-terms> y en su centro de privacidad, <https://privacy.claude.com/>.
 
 La imagen puede mostrar datos personales o contraseñas visibles. Activa el modo privado o no pidas la descripción en esas pantallas.
 
