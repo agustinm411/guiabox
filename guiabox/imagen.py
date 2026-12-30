@@ -45,9 +45,7 @@ def _tramos(borde: np.ndarray, interior: np.ndarray) -> list[tuple[int, int]]:
     color = interior.astype(np.int16)
     corte = np.zeros(n, dtype=bool)
     lejos = np.minimum(np.arange(1, n) + 10, n - 1)
-    corte[1:] = (np.abs(color[1:] - color[:-1]).max(axis=1) > UMBRAL_BORDE) & (
-        np.abs(color[lejos] - color[:-1]).max(axis=1) > UMBRAL_BORDE
-    )
+    corte[1:] = (np.abs(color[1:] - color[:-1]).max(axis=1) > UMBRAL_BORDE) & (np.abs(color[lejos] - color[:-1]).max(axis=1) > UMBRAL_BORDE)
     pos = np.flatnonzero(borde)
     if pos.size < ANCHO_MINIMO:
         return []
@@ -119,9 +117,7 @@ def _entorno_lejano(matriz: np.ndarray, c: Caja) -> tuple[int, int, int]:
     return _moda(np.concatenate([arriba, abajo])) if arriba.size + abajo.size else color_dominante(matriz, c)
 
 
-def preparar_para_ocr(
-    imagen: Image.Image, franjas: list[Franja] | None = None, factor: int | None = None
-) -> tuple[Image.Image, int]:
+def preparar_para_ocr(imagen: Image.Image, franjas: list[Franja] | None = None, factor: int | None = None) -> tuple[Image.Image, int]:
     """Devuelve la imagen en grises, con las franjas igualadas a su entorno y ampliada."""
     a = a_matriz(imagen)
     if franjas is None:

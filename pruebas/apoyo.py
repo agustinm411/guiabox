@@ -49,9 +49,33 @@ class VirtualBoxSimulado:
             raise ErrorVirtualBox("vm_apagada")
         return self._imagen(self.actual).copy()
 
-    def enviar(self, uuid, tecla):
-        self.enviadas.append(tecla.nombre)
-        self.actual = self.pasos.get((self.actual, tecla.nombre), self.actual)
+    def enviar(self, uuid, *teclas):
+        for tecla in teclas:
+            self.enviadas.append(tecla.nombre)
+            self.actual = self.pasos.get((self.actual, tecla.nombre), self.actual)
+
+    def version(self):
+        return "7.2.24r170000"
+
+    def version_probada(self, version):
+        return True
+
+    def listar(self):
+        return [Maquina("Prueba", MAQUINA.uuid, self.estado_actual), Maquina("Otra", "2", "poweroff")]
+
+    def encender(self, uuid):
+        self.estado_actual = "running"
+
+    def cortar(self, uuid):
+        self.estado_actual = "poweroff"
+
+    boton_encendido = cortar
+
+    def reanudar(self, uuid):
+        self.estado_actual = "running"
+
+    def cerrar(self):
+        pass
 
     def soltar_teclas(self, uuid):
         self.soltadas += 1
@@ -79,7 +103,10 @@ def ventana_windows(foco: str = "siguiente", casilla: bool = False, titulo: str 
     if casilla:
         d.line((163, 428, 167, 433, 174, 423), fill=(0, 0, 0), width=2)
     d.text((190, 418), "Acepto que se eliminará todo, incluidos archivos y aplicaciones", font=_letra(16), fill=(20, 20, 20))
-    botones = {"atras": ((640, 620, 750, 654), "Atrás", (225, 225, 225), (0, 0, 0)), "siguiente": ((780, 620, 890, 654), "Siguiente", (0, 95, 184), (255, 255, 255))}
+    botones = {
+        "atras": ((640, 620, 750, 654), "Atrás", (225, 225, 225), (0, 0, 0)),
+        "siguiente": ((780, 620, 890, 654), "Siguiente", (0, 95, 184), (255, 255, 255)),
+    }
     marcos = {"instalar": (184, 234, 380, 266), "reparar": (184, 284, 330, 316), "casilla": (184, 412, 790, 444)}
     for clave, (caja, texto, fondo, tinta) in botones.items():
         d.rounded_rectangle(caja, 4, fill=fondo)

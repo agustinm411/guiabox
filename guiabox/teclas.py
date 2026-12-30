@@ -10,12 +10,28 @@ from dataclasses import dataclass
 
 # nombre: (código, extendida)
 CODIGOS: dict[str, tuple[int, bool]] = {
-    "escape": (0x01, False), "retroceso": (0x0E, False), "tab": (0x0F, False),
-    "intro": (0x1C, False), "intro_num": (0x1C, True), "espacio": (0x39, False),
-    "arriba": (0x48, True), "abajo": (0x50, True), "izquierda": (0x4B, True), "derecha": (0x4D, True),
-    "inicio": (0x47, True), "fin": (0x4F, True), "repag": (0x49, True), "avpag": (0x51, True),
-    "insertar": (0x52, True), "suprimir": (0x53, True), "menu": (0x5D, True), "win": (0x5B, True),
-    "control": (0x1D, False), "alt": (0x38, False), "mayus": (0x2A, False), "altgr": (0x38, True),
+    "escape": (0x01, False),
+    "retroceso": (0x0E, False),
+    "tab": (0x0F, False),
+    "intro": (0x1C, False),
+    "intro_num": (0x1C, True),
+    "espacio": (0x39, False),
+    "arriba": (0x48, True),
+    "abajo": (0x50, True),
+    "izquierda": (0x4B, True),
+    "derecha": (0x4D, True),
+    "inicio": (0x47, True),
+    "fin": (0x4F, True),
+    "repag": (0x49, True),
+    "avpag": (0x51, True),
+    "insertar": (0x52, True),
+    "suprimir": (0x53, True),
+    "menu": (0x5D, True),
+    "win": (0x5B, True),
+    "control": (0x1D, False),
+    "alt": (0x38, False),
+    "mayus": (0x2A, False),
+    "altgr": (0x38, True),
 }
 CODIGOS |= {f"f{n}": (0x3A + n, False) for n in range(1, 11)} | {"f11": (0x57, False), "f12": (0x58, False)}
 for _fila, _base in (("1234567890", 0x02), ("qwertyuiop", 0x10), ("asdfghjkl", 0x1E), ("zxcvbnm", 0x2C)):
@@ -23,7 +39,16 @@ for _fila, _base in (("1234567890", 0x02), ("qwertyuiop", 0x10), ("asdfghjkl", 0
 _NOMBRES = {codigo: nombre for nombre, codigo in CODIGOS.items()}
 
 MODIFICADORES = ("control", "alt", "altgr", "mayus", "win")
-_TODOS_LOS_MODIFICADORES = ((0x1D, False), (0x1D, True), (0x38, False), (0x38, True), (0x2A, False), (0x36, False), (0x5B, True), (0x5C, True))
+_TODOS_LOS_MODIFICADORES = (
+    (0x1D, False),
+    (0x1D, True),
+    (0x38, False),
+    (0x38, True),
+    (0x2A, False),
+    (0x36, False),
+    (0x5B, True),
+    (0x5C, True),
+)
 
 
 @dataclass(frozen=True)

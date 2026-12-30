@@ -92,7 +92,11 @@ class Servidor:
                 self._nombre,
                 win32pipe.PIPE_ACCESS_DUPLEX | win32file.FILE_FLAG_FIRST_PIPE_INSTANCE,
                 win32pipe.PIPE_TYPE_BYTE | win32pipe.PIPE_READMODE_BYTE | win32pipe.PIPE_WAIT | RECHAZAR_REMOTOS,
-                1, 65536, MAXIMO, 0, self._solo_esta_persona(),
+                1,
+                65536,
+                MAXIMO,
+                0,
+                self._solo_esta_persona(),
             )
         except pywintypes.error as error:
             log.error("No se pudo abrir el canal del complemento: %s", error.winerror)

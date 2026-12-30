@@ -90,9 +90,7 @@ class Pantalla:
     def lineas_en(self, caja: Caja) -> list[Linea]:
         """Líneas cuyo centro vertical cae en la caja y que la cruzan en horizontal."""
         return [
-            linea
-            for linea in self.lineas
-            if caja.y <= linea.caja.centro[1] < caja.y1 and linea.caja.x < caja.x1 and caja.x < linea.caja.x1
+            linea for linea in self.lineas if caja.y <= linea.caja.centro[1] < caja.y1 and linea.caja.x < caja.x1 and caja.x < linea.caja.x1
         ]
 
     def texto_en(self, caja: Caja) -> str:

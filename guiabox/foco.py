@@ -82,9 +82,7 @@ def _nitidez(matriz: np.ndarray, caja: Caja) -> float:
     return float(np.abs(np.diff(zona, axis=0)).max(axis=2).mean() + np.abs(np.diff(zona, axis=1)).max(axis=2).mean())
 
 
-def por_diferencia(
-    antes: np.ndarray, ahora: np.ndarray, pantalla: Pantalla, zonas: list[Caja], franjas: list[Franja]
-) -> Foco | None:
+def por_diferencia(antes: np.ndarray, ahora: np.ndarray, pantalla: Pantalla, zonas: list[Caja], franjas: list[Franja]) -> Foco | None:
     """Tras una tecla: qué elemento ganó resaltado, borde o cursor entre las zonas que cambiaron."""
     if antes.shape != ahora.shape or not zonas:
         return None
@@ -136,9 +134,7 @@ def por_cursor(pantalla: Pantalla) -> Foco | None:
     return None
 
 
-def deducir(
-    antes: np.ndarray | None, ahora: np.ndarray, pantalla: Pantalla, zonas: list[Caja], tras_tecla: bool
-) -> Foco | None:
+def deducir(antes: np.ndarray | None, ahora: np.ndarray, pantalla: Pantalla, zonas: list[Caja], tras_tecla: bool) -> Foco | None:
     franjas = list(pantalla.franjas) or buscar_franjas(ahora)
     if tras_tecla and antes is not None:
         if foco := por_diferencia(antes, ahora, pantalla, zonas, franjas):

@@ -31,9 +31,16 @@ class Mesa:
         self.terminada = 0
         self.vbox = VirtualBoxSimulado(pantalla, PASOS)
         self.s = Sesion(
-            self.vbox, MAQUINA, MotorConMemoria(), self._decir, Ajustes(**ajustes),
-            al_preguntar=self.preguntas.append, al_terminar=self._fin, hacer_clic=lambda u, x, y: self.clics.append((x, y)),
-            obtener_clave=lambda: "clave-de-prueba", reloj=self.reloj,
+            self.vbox,
+            MAQUINA,
+            MotorConMemoria(),
+            self._decir,
+            Ajustes(**ajustes),
+            al_preguntar=self.preguntas.append,
+            al_terminar=self._fin,
+            hacer_clic=lambda u, x, y: self.clics.append((x, y)),
+            obtener_clave=lambda: "clave-de-prueba",
+            reloj=self.reloj,
         )
         self.s.ASENTAR = self.s.TRAS_CONFIRMAR = 0
 
@@ -231,6 +238,27 @@ def test_lo_escrito_detras_se_descarta(mesa):
     m.s.responder(False)
     m.vuelta(4)
     assert m.vbox.enviadas == [] and len(m.preguntas) == 1
+
+
+def test_lo_escrito_antes_de_confirmar_llega_en_orden(mesa):
+    m = mesa("nombre_continuar")
+    m.vuelta()
+    for tecla in ("a", "b", "intro"):
+        m.s.enviar(Accion(Tecla.de(tecla), nombre=tecla))
+    m.vuelta()
+    assert m.vbox.enviadas == ["a", "b"]
+    m.vuelta()
+    assert m.vbox.enviadas == ["a", "b", "intro"]
+
+
+def test_letra_que_confirma_en_consola_pregunta(mesa):
+    m = mesa("zona_horaria")
+    m.vuelta()
+    from guiabox.modelo import Caja, Linea, Palabra
+
+    m.s.pantalla = type(m.s.pantalla)(1, 1, (Linea((Palabra("¿Borrar todos los datos del disco? [s/N]", Caja(0, 0, 9, 9)),)),))
+    m.pulsar("s")
+    assert len(m.preguntas) == 1 and m.vbox.enviadas == []
 
 
 def test_pantalla_ilegible_pregunta(mesa):

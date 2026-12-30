@@ -164,7 +164,14 @@ class VirtualBox:
         return self.detalles(uuid).estado
 
     def encender(self, uuid: str) -> None:
-        self._orden("startvm", uuid, "--type", "gui", espera=90)
+        """Sin ventana propia: así nadie le quita el foco ni el teclado a GuíaBox."""
+        self._orden("startvm", uuid, "--type", "headless", espera=90)
+
+    def boton_encendido(self, uuid: str) -> None:
+        self._orden("controlvm", uuid, "acpipowerbutton")
+
+    def cortar(self, uuid: str) -> None:
+        self._orden("controlvm", uuid, "poweroff")
 
     def reanudar(self, uuid: str) -> None:
         self._orden("controlvm", uuid, "resume")
@@ -181,8 +188,8 @@ class VirtualBox:
         finally:
             ruta.unlink(missing_ok=True)
 
-    def enviar(self, uuid: str, tecla: Tecla) -> None:
-        self._orden("controlvm", uuid, "keyboardputscancode", *tecla.scancodes())
+    def enviar(self, uuid: str, *teclas: Tecla) -> None:
+        self._orden("controlvm", uuid, "keyboardputscancode", *(c for tecla in teclas for c in tecla.scancodes()))
 
     def soltar_teclas(self, uuid: str) -> None:
         self._orden("controlvm", uuid, "keyboardputscancode", *soltar_todo())

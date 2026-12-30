@@ -135,6 +135,14 @@ class Sesion:
                 self._acciones.append(accion)
         self._aviso.set()
 
+    @property
+    def viva(self) -> bool:
+        return not self._fin.is_set()
+
+    @property
+    def pendientes(self) -> int:
+        return len(self._acciones)
+
     def responder(self, si: bool) -> None:
         with self._candado:
             if self._pregunta is not None:
@@ -231,9 +239,8 @@ class Sesion:
                 self._soltar_teclas()
             if self._atender_pregunta():
                 return self.INTERVALO
-            accion = self._siguiente()
-            if accion:
-                self._procesar(accion)
+            if tanda := self._siguiente():
+                self._procesar(tanda)
                 return 0.05 if self._acciones else self.PAUSA_ESCRITURA
             self._observar()
             self._errores = 0
@@ -244,9 +251,20 @@ class Sesion:
             self._anotar_error(ErrorOCR("inesperado"))
         return self.ASENTAR if self._tras_tecla else self.INTERVALO
 
-    def _siguiente(self) -> Accion | None:
+    def _delicada(self, accion: Accion) -> bool:
+        return accion.puede_confirmar or self._letra_confirma(accion)
+
+    def _siguiente(self) -> list[Accion]:
+        """La próxima acción o, si se escribió rápido, todas las seguidas que no confirman nada."""
+        tanda: list[Accion] = []
         with self._candado:
-            return self._acciones.popleft() if self._acciones else None
+            while self._acciones and len(tanda) < 20:
+                if tanda and self._delicada(self._acciones[0]):
+                    break
+                tanda.append(self._acciones.popleft())
+                if self._delicada(tanda[0]):
+                    break
+        return tanda
 
     def _anotar_error(self, error: Exception) -> None:
         self._errores += 1
@@ -294,15 +312,14 @@ class Sesion:
         except ErrorVirtualBox as error:
             log.warning("No se pudieron soltar las teclas: %s", error.clave)
 
-    def _procesar(self, accion: Accion) -> None:
-        necesita = accion.puede_confirmar or self._letra_confirma(accion)
-        if necesita and (pregunta := self._evaluar(accion)):
+    def _procesar(self, tanda: list[Accion]) -> None:
+        if self._delicada(tanda[0]) and (pregunta := self._evaluar(tanda[0])):
             with self._candado:
                 self._acciones.clear()  # lo escrito a ciegas detrás no debe llegar a la máquina
                 self._pregunta, self._respuesta = pregunta, None
             self._al_preguntar(pregunta)
             return
-        self._entregar(accion)
+        self._entregar(*tanda)
 
     def _letra_confirma(self, accion: Accion) -> bool:
         return accion.tecla is not None and accion.tecla.nombre in ("y", "s") and riesgo.pregunta_si_no(self.pantalla.texto)
@@ -362,13 +379,14 @@ class Sesion:
         self._entregar(pregunta.accion)
         return False
 
-    def _entregar(self, accion: Accion) -> None:
+    def _entregar(self, *tanda: Accion) -> None:
+        accion = tanda[-1]
         try:
             if accion.clic:
                 self._hacer_clic(self.maquina.uuid, *accion.clic)
                 self.decir(t("clic_hecho", texto=accion.destino))
             else:
-                self.vbox.enviar(self.maquina.uuid, accion.tecla)
+                self.vbox.enviar(self.maquina.uuid, *(a.tecla for a in tanda if a.tecla))
         except ErrorVirtualBox as error:
             log.warning("Envío fallido: %s", error.clave)
             self.decir(t(error.clave) if error.clave.startswith(("clic", "vm_")) else t("tecla_no_enviada"), urgente=True)
@@ -549,6 +567,7 @@ class Sesion:
     @staticmethod
     def _reinicio(ahora: Pantalla, antes: Pantalla) -> bool:
         """VirtualBox no informa los reinicios del invitado: se deducen por el texto de arranque."""
+
         def arranca(p: Pantalla) -> bool:
             return bool(perfiles.ARRANQUE.search(p.texto) or _arranque_debian(p.texto))
 

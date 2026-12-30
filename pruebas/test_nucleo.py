@@ -36,7 +36,22 @@ def test_toda_tecla_se_suelta():
     assert "9d" in soltar_todo() and "aa" in soltar_todo()
 
 
-@pytest.mark.parametrize("nombre,confirma", [("intro", True), ("intro_num", True), ("espacio", True), ("alt+s", True), ("control+x", True), ("f10", True), ("tab", False), ("abajo", False), ("a", False), ("mayus+tab", False), ("alt+tab", False)])
+@pytest.mark.parametrize(
+    "nombre,confirma",
+    [
+        ("intro", True),
+        ("intro_num", True),
+        ("espacio", True),
+        ("alt+s", True),
+        ("control+x", True),
+        ("f10", True),
+        ("tab", False),
+        ("abajo", False),
+        ("a", False),
+        ("mayus+tab", False),
+        ("alt+tab", False),
+    ],
+)
 def test_teclas_que_confirman(nombre, confirma):
     assert Tecla.de(nombre).puede_confirmar is confirma
 
@@ -59,7 +74,7 @@ class Orden:
         raise AssertionError(orden)
 
 
-INFO = '''name="Debian \\"prueba\\""
+INFO = """name="Debian \\"prueba\\""
 VMState="running"
 VMStateChangeTime="2026-12-29T10:00:00.000000000"
 audio="default"
@@ -67,7 +82,7 @@ audio="default"
 "SATA-ImageUUID-0-0"="abc"
 SharedFolderNameMachineMapping1="datos"
 SharedFolderPathMachineMapping1="C:\\\\Datos"
-'''
+"""
 
 
 def test_listar_y_detalles():

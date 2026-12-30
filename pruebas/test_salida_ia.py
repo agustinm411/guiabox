@@ -107,7 +107,16 @@ def cliente(estado=200, cuerpo=None, error=None):
 
 def mensaje(texto="Una pantalla.", parada="end_turn"):
     contenido = [{"type": "text", "text": texto}] if texto else []
-    return {"id": "m", "type": "message", "role": "assistant", "model": ia.MODELO, "content": contenido, "stop_reason": parada, "stop_sequence": None, "usage": {"input_tokens": 1, "output_tokens": 1}}
+    return {
+        "id": "m",
+        "type": "message",
+        "role": "assistant",
+        "model": ia.MODELO,
+        "content": contenido,
+        "stop_reason": parada,
+        "stop_sequence": None,
+        "usage": {"input_tokens": 1, "output_tokens": 1},
+    }
 
 
 IMAGEN = Image.new("RGB", (2560, 1440), "white")

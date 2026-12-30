@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import io
+from contextlib import contextmanager
 
 from PIL import Image
 
@@ -46,12 +47,33 @@ def _png(imagen: Image.Image) -> str:
     return base64.standard_b64encode(archivo.getvalue()).decode("ascii")
 
 
+@contextmanager
+def _errores_claros():
+    import anthropic
+
+    try:
+        yield
+    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as error:
+        raise ErrorIA("ia_clave_invalida") from error
+    except anthropic.RateLimitError as error:
+        raise ErrorIA("ia_limite") from error
+    except anthropic.APITimeoutError as error:
+        raise ErrorIA("ia_tarde") from error
+    except anthropic.APIConnectionError as error:
+        raise ErrorIA("ia_sin_internet") from error
+    except anthropic.APIStatusError as error:
+        sin_saldo = error.status_code == 402 or "credit balance" in str(error).lower()
+        raise ErrorIA("ia_saldo" if sin_saldo else "ia_error") from error
+    except (anthropic.AnthropicError, UnicodeEncodeError, ValueError) as error:
+        raise ErrorIA("ia_error") from error
+
+
 def describir(imagen: Image.Image, clave: str | None, idioma: str = "es", cliente=None) -> str:
     if not clave:
         raise ErrorIA("ia_sin_clave")
     import anthropic
 
-    try:
+    with _errores_claros():
         cliente = cliente or anthropic.Anthropic(api_key=clave, timeout=ESPERA, max_retries=1)
         respuesta = cliente.messages.create(
             model=MODELO,
@@ -68,22 +90,18 @@ def describir(imagen: Image.Image, clave: str | None, idioma: str = "es", client
                 }
             ],
         )
-    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as error:
-        raise ErrorIA("ia_clave_invalida") from error
-    except anthropic.RateLimitError as error:
-        raise ErrorIA("ia_limite") from error
-    except anthropic.APITimeoutError as error:
-        raise ErrorIA("ia_tarde") from error
-    except anthropic.APIConnectionError as error:
-        raise ErrorIA("ia_sin_internet") from error
-    except anthropic.APIStatusError as error:
-        sin_saldo = error.status_code == 402 or "credit balance" in str(error).lower()
-        raise ErrorIA("ia_saldo" if sin_saldo else "ia_error") from error
-    except (anthropic.AnthropicError, UnicodeEncodeError, ValueError) as error:
-        raise ErrorIA("ia_error") from error
     if respuesta.stop_reason == "refusal":
         raise ErrorIA("ia_rechazo")
     texto = " ".join(b.text.strip() for b in respuesta.content if b.type == "text").strip()
     if not texto:
         raise ErrorIA("ia_vacia")
     return texto
+
+
+def comprobar_clave(clave: str, cliente=None) -> None:
+    """Consulta gratuita que solo confirma que la clave sirve. No envía capturas."""
+    import anthropic
+
+    with _errores_claros():
+        cliente = cliente or anthropic.Anthropic(api_key=clave, timeout=20, max_retries=1)
+        cliente.models.retrieve(MODELO)

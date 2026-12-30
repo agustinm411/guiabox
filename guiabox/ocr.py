@@ -62,9 +62,7 @@ class Tesseract:
     def _correr(self, *partes: str, entrada: bytes = b"") -> bytes:
         ventana = {"creationflags": subprocess.CREATE_NO_WINDOW} if sys.platform == "win32" else {}
         try:
-            r = subprocess.run(
-                [self.ruta, *partes], input=entrada, capture_output=True, timeout=30, env=self._entorno(), **ventana
-            )
+            r = subprocess.run([self.ruta, *partes], input=entrada, capture_output=True, timeout=30, env=self._entorno(), **ventana)
         except (OSError, subprocess.TimeoutExpired) as error:
             raise ErrorOCR(str(error)) from error
         if r.returncode != 0:
@@ -126,9 +124,7 @@ class WindowsOCR:
             raise ErrorOCR("La imagen es demasiado grande para el OCR de Windows")
         escritor = DataWriter()
         escritor.write_bytes(imagen.convert("RGBA").tobytes())
-        mapa = SoftwareBitmap.create_copy_from_buffer(
-            escritor.detach_buffer(), BitmapPixelFormat.RGBA8, imagen.width, imagen.height
-        )
+        mapa = SoftwareBitmap.create_copy_from_buffer(escritor.detach_buffer(), BitmapPixelFormat.RGBA8, imagen.width, imagen.height)
 
         async def leer():
             return await self.motor.recognize_async(mapa)
