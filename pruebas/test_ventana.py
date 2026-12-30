@@ -316,3 +316,46 @@ def test_la_lista_nunca_queda_vacia(wxapp, monkeypatch, tmp_path):
     b.v.conectar()
     assert b.app.sesion is None
     b.v.Destroy()
+
+
+def _tecla_en(dialogo, codigo):
+    evento = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+    evento.SetKeyCode(codigo)
+    evento.SetEventObject(dialogo)
+    dialogo._tecla(evento)
+    return evento.GetSkipped()
+
+
+def test_la_pregunta_descarta_lo_que_ya_se_venia_escribiendo(wxapp):
+    dichos = []
+
+    class Voz:
+        decir = staticmethod(dichos.append)
+
+        def seguir(self, ventana):
+            pass
+
+    padre = wx.Frame(None)
+    padre.autovoz = Voz()
+    d = dialogos.Pregunta(padre, "Título", "¿Enviar?", "Enviar", "No enviar")
+    d.PAUSA = 0.2
+    d._desde = time.monotonic() + 0.2
+    assert not _tecla_en(d, wx.WXK_TAB) and not _tecla_en(d, wx.WXK_RETURN)
+    time.sleep(0.25)
+    assert _tecla_en(d, wx.WXK_TAB)
+    assert d.GetEscapeId() == wx.ID_NO and d.GetAffirmativeId() == wx.ID_NO
+    d._presentar()
+    assert "¿Enviar?" in dichos[-1] and "No enviar" in dichos[-1]
+    padre.Destroy()
+
+
+def test_la_pregunta_responde(wxapp):
+    for boton, esperado in ((wx.ID_YES, True), (wx.ID_NO, False)):
+
+        def pulsar(boton=boton):
+            d = next(v for v in wx.GetTopLevelWindows() if isinstance(v, dialogos.Pregunta) and v.IsModal())
+            evento = wx.CommandEvent(wx.wxEVT_BUTTON, boton)
+            d.FindWindow(boton).ProcessEvent(evento)
+
+        wx.CallLater(300, pulsar)
+        assert dialogos.preguntar(None, "T", "¿Seguro?", "Sí", "No") is esperado

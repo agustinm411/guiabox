@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import threading
+import time
 import webbrowser
 
 import wx
 
 from . import ia, secretos
 from .ajustes import OPCIONES, Ajustes
+from .autovoz import nombre
 from .registro import ruta_registro
+from .teclado import es_repeticion
 from .textos import elegir, t
 
 URL_CUENTA = "https://platform.claude.com/"
@@ -17,13 +20,60 @@ URL_SALDO = "https://platform.claude.com/settings/billing"
 URL_CLAVES = "https://platform.claude.com/settings/keys"
 
 
-def preguntar(padre, titulo: str, texto: str, si: str, no: str, icono: int = wx.ICON_QUESTION) -> bool:
+class Pregunta(wx.Dialog):
     """Pregunta con «no» como respuesta inicial.
 
-    Los botones no llevan letra de acceso: una letra escrita para la máquina no debe responder.
+    Descarta las teclas que la persona ya venía escribiendo para la máquina: solo responde
+    después de una pausa sin pulsaciones. Los botones tampoco llevan letra de acceso.
     """
-    with wx.MessageDialog(padre, texto, titulo, wx.YES_NO | wx.NO_DEFAULT | icono) as dialogo:
-        dialogo.SetYesNoLabels(si, no)
+
+    PAUSA = 0.7
+
+    def __init__(self, padre, titulo: str, texto: str, si: str, no: str, icono: int = wx.ICON_QUESTION) -> None:
+        super().__init__(padre, title=titulo)
+        self._desde = time.monotonic() + self.PAUSA
+        self._voz = getattr(padre, "autovoz", None)
+        self._texto = f"{titulo}. {texto}"
+        caja, fila = wx.BoxSizer(wx.VERTICAL), wx.BoxSizer(wx.HORIZONTAL)
+        arte = wx.ART_WARNING if icono == wx.ICON_WARNING else wx.ART_QUESTION
+        fila.Add(wx.StaticBitmap(self, bitmap=wx.ArtProvider.GetBitmapBundle(arte, wx.ART_MESSAGE_BOX)), 0, wx.ALL, 12)
+        etiqueta = wx.StaticText(self, label=texto.replace("&", "&&"))
+        etiqueta.Wrap(self.FromDIP(560))
+        fila.Add(etiqueta, 1, wx.ALL, 12)
+        caja.Add(fila, 1, wx.EXPAND)
+        self.no, self.si = wx.Button(self, wx.ID_NO, no), wx.Button(self, wx.ID_YES, si)
+        botones = wx.BoxSizer(wx.HORIZONTAL)
+        for boton in (self.no, self.si):
+            boton.Bind(wx.EVT_BUTTON, lambda e: self.EndModal(e.GetId()))
+            botones.Add(boton, 0, wx.ALL, 6)
+        caja.Add(botones, 0, wx.ALIGN_RIGHT | wx.ALL, 6)
+        self.SetSizerAndFit(caja)
+        self.SetEscapeId(wx.ID_NO)
+        self.SetAffirmativeId(wx.ID_NO)
+        self.no.SetDefault()
+        self.no.SetFocus()
+        self.CentreOnParent()
+        self.Bind(wx.EVT_CHAR_HOOK, self._tecla)
+        wx.CallAfter(self._presentar)
+
+    def _presentar(self) -> None:
+        if not self:
+            return
+        self.no.SetFocus()
+        if self._voz:
+            self._voz.decir(f"{self._texto} {nombre(self.no)}.")
+            self._voz.seguir(self)
+
+    def _tecla(self, evento: wx.KeyEvent) -> None:
+        ahora = time.monotonic()
+        if ahora < self._desde or es_repeticion(evento):
+            self._desde = max(self._desde, ahora + self.PAUSA / 2)
+            return
+        evento.Skip()
+
+
+def preguntar(padre, titulo: str, texto: str, si: str, no: str, icono: int = wx.ICON_QUESTION) -> bool:
+    with Pregunta(padre, titulo, texto, si, no, icono) as dialogo:
         return dialogo.ShowModal() == wx.ID_YES
 
 
@@ -203,25 +253,25 @@ def pasos_clave() -> list[tuple[str, str]]:
         (elegir(
             "Paso 1 de 4. Qué necesitas.\n\nLa descripción con IA usa el servicio de Anthropic con una cuenta tuya. Es un servicio pagado: "
             "se carga saldo por adelantado y cada descripción cuesta una fracción de centavo de dólar. Una suscripción de Claude no incluye este uso.\n\n"
-            "Si ya tienes una clave, avanza hasta el paso 4.\n\nSi no tiene cuenta, pulsa «Abrir la página», créala con tu correo y vuelve aquí.",
+            "Si ya tienes una clave, avanza hasta el paso 4.\n\nSi no tienes cuenta, pulsa «Abrir la página», créala con tu correo y vuelve aquí.",
             "Step 1 of 4. What you need.\n\nAI descriptions use Anthropic's service with an account of yours. It is a paid service: you add credit in "
             "advance and each description costs a fraction of a US cent. A Claude subscription does not include this use.\n\n"
             "If you already have a key, go on to step 4.\n\nIf you have no account, press \"Open the page\", create one with your email and come back here.",
         ), URL_CUENTA),
         (elegir(
-            "Paso 2 de 4. Cargar saldo.\n\nPulse «Abrir la página». Está en inglés y se llama Billing, facturación. Busca el botón que permite comprar "
+            "Paso 2 de 4. Cargar saldo.\n\nPulsa «Abrir la página». Está en inglés y se llama Billing, facturación. Busca el botón que permite comprar "
             "créditos y sigue las instrucciones con tu tarjeta. El monto mínimo alcanza para muchas descripciones. Puedes dejar apagada la recarga automática.",
             "Step 2 of 4. Add credit.\n\nPress \"Open the page\". It is the Billing page. Find the button to buy credits and follow the instructions with "
             "your card. The minimum amount is enough for many descriptions. You can leave automatic reload off.",
         ), URL_SALDO),
         (elegir(
-            "Paso 3 de 4. Crear la clave.\n\nPulse «Abrir la página». Se llama API keys, claves. Activa el botón Create key, escribe un nombre, por ejemplo "
+            "Paso 3 de 4. Crear la clave.\n\nPulsa «Abrir la página». Se llama API keys, claves. Activa el botón Create key, escribe un nombre, por ejemplo "
             "GuiaBox, y confirma. La clave aparece una sola vez: usa el botón Copy para copiarla. Empieza con sk-ant.\n\nEs personal, como una contraseña. No la compartas.",
             "Step 3 of 4. Create the key.\n\nPress \"Open the page\". It is the API keys page. Activate the Create key button, type a name such as GuiaBox and "
             "confirm. The key is shown only once: use the Copy button to copy it. It starts with sk-ant.\n\nIt is personal, like a password. Do not share it.",
         ), URL_CLAVES),
         (elegir(
-            "Paso 4 de 4. Pegar la clave.\n\nPase con Tab al campo Clave, pégala con Control V y pulsa Guardar. GuíaBox comprueba que funcione, sin enviar "
+            "Paso 4 de 4. Pegar la clave.\n\nPasa con Tab al campo Clave, pégala con Control V y pulsa Guardar. GuíaBox comprueba que funcione, sin enviar "
             "ninguna captura, y la guarda en el Administrador de credenciales de Windows.",
             "Step 4 of 4. Paste the key.\n\nTab to the Key field, paste it with Control V and press Save. GuíaBox checks that it works, without sending any "
             "screenshot, and stores it in the Windows Credential Manager.",

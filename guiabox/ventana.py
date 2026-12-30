@@ -55,7 +55,7 @@ class Ventana(wx.Frame):
         self.SetMinSize(self.FromDIP(wx.Size(560, 380)))
 
         self.Bind(wx.EVT_CHAR_HOOK, self._tecla)
-        self.Bind(wx.EVT_ACTIVATE, self._activar)
+        wx.GetApp().Bind(wx.EVT_ACTIVATE_APP, self._activar)  # los diálogos propios también cuentan como activos
         self.Bind(wx.EVT_CLOSE, self._cerrar)
         self.autovoz.seguir(self)
         self._mostrar_paneles()
@@ -369,7 +369,6 @@ class Ventana(wx.Frame):
         sesion = self.app.sesion
         if sesion is None:
             return
-        self.autovoz.decir(pregunta.texto)
         if sys.platform == "win32" and not self.IsActive():
             self.RequestUserAttention()
         sesion.responder(dialogos.confirmar_riesgo(self, pregunta.texto))
@@ -388,7 +387,7 @@ class Ventana(wx.Frame):
                 evento.Skip()  # Alt por sí solo sigue abriendo los menús de GuíaBox
                 return
             tecla = teclado.tecla_fisica(evento)
-            if tecla and not (teclado.es_repeticion(evento) and sesion.pendientes):
+            if tecla and not (teclado.es_repeticion(evento) and (sesion.pendientes or tecla.puede_confirmar)):
                 self.enviar(tecla)
             return
         clave = evento.GetKeyCode()
@@ -465,7 +464,6 @@ class Ventana(wx.Frame):
         sesion = self.app.sesion
         if not sesion.privado:
             if not self.app.ajustes.consentimiento_ia:
-                self.autovoz.decir(dialogos.texto_privacidad())
                 if not dialogos.preguntar(
                     self, elegir("Permiso para enviar capturas", "Permission to send screenshots"), dialogos.texto_privacidad(),
                     elegir("Acepto enviar capturas", "I agree to send screenshots"), elegir("No acepto", "I do not agree"),
@@ -543,7 +541,7 @@ class Ventana(wx.Frame):
     def _cerrar(self, evento: wx.CloseEvent) -> None:
         if evento.CanVeto() and self.app.sesion and not dialogos.preguntar(
             self, "GuíaBox",
-            elegir("La máquina seguirá encendida, sin ventana. Puedes volver a conectarse al abrir GuíaBox. ¿Cerrar?", "The machine will keep running without a window. You can connect again when you open GuíaBox. Close?"),
+            elegir("La máquina seguirá encendida, sin ventana. Puedes volver a conectarte al abrir GuíaBox. ¿Cerrar?", "The machine will keep running without a window. You can connect again when you open GuíaBox. Close?"),
             elegir("Cerrar GuíaBox", "Close GuíaBox"), elegir("Cancelar", "Cancel"),
         ):  # fmt: skip
             evento.Veto()

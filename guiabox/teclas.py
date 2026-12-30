@@ -77,7 +77,7 @@ class Tecla:
             return True
         # Alt o Control con otra tecla: aceleradores como Alt+S («Siguiente») o Control+X.
         solo_navega = self.nombre in ("tab", "arriba", "abajo", "izquierda", "derecha", "inicio", "fin")
-        return not solo_navega and any(m in self.modificadores for m in ("alt", "control"))
+        return not solo_navega and any(m in self.modificadores for m in ("alt", "altgr", "control"))
 
     def scancodes(self) -> list[str]:
         salida: list[str] = []

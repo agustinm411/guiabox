@@ -19,7 +19,7 @@ from . import cambios, foco, ia, imagen, perfiles, raton, riesgo, vgatexto
 from .ajustes import Ajustes
 from .cambios import Cambio
 from .foco import Foco
-from .modelo import Pantalla
+from .modelo import Caja, Pantalla
 from .ocr import ErrorOCR, Motor, leer_imagen
 from .registro import log
 from .teclas import Tecla
@@ -54,6 +54,22 @@ class Pregunta:
     texto: str
 
 
+CANCELADA = Pregunta(Accion(), (), None, "")
+
+
+def _escribe(accion: Accion) -> bool:
+    tecla = accion.tecla
+    return (
+        tecla is not None
+        and (len(tecla.nombre) == 1 or tecla.nombre in ("espacio", "retroceso", ""))
+        and "control" not in tecla.modificadores
+    )
+
+
+def _es_si(accion: Accion) -> bool:
+    return accion.tecla is not None and accion.tecla.nombre in ("y", "s")
+
+
 class Sesion:
     INTERVALO = 0.6
     ASENTAR = 0.18
@@ -62,6 +78,7 @@ class Sesion:
     ESPERA_EFECTO = 1.8
     REVISAR_ESTADO = 2.5
     SIN_TEXTO = 6.0
+    INTENTOS = 3
 
     def __init__(
         self,
@@ -112,6 +129,12 @@ class Sesion:
         self._errores = 0
         self._falta_texto = False
         self._dicho: set[str] = set()
+        self._turno = self._turno_actual = 0  # salir del modo control anula lo que esté en camino
+        self._sin_efecto = False  # la última tecla que confirma aún no cambió la pantalla
+        self._escribiendo = self._hubo_escritura = False
+        self._lecturas = 0
+        self._zonas_escritas: list[Caja] = []  # en modo privado, dónde apareció lo escrito
+        self._renglones_escritos: set[str] = set()
 
     # --- interfaz para la ventana y el canal (cualquier hilo) --------------------
 
@@ -123,11 +146,12 @@ class Sesion:
         self._hilo = threading.Thread(target=self._bucle, name="sesion", daemon=True)
         self._hilo.start()
 
-    def terminar(self) -> None:
+    def terminar(self, espera: float = 1) -> None:
+        """Desde aquí no se envía ni se anuncia nada, aunque el hilo termine después una lectura."""
         self._fin.set()
         self._aviso.set()
         if self._hilo and self._hilo is not threading.current_thread():
-            self._hilo.join(timeout=5)
+            self._hilo.join(timeout=espera)
 
     def enviar(self, accion: Accion) -> None:
         with self._candado:
@@ -156,12 +180,14 @@ class Sesion:
         if modo == LECTURA:
             with self._candado:
                 self._acciones.clear()
+                self._turno += 1
                 self._soltar = True
             self._aviso.set()
         self.decir(t(f"modo_{modo}" if self.guiado else f"modo_{modo}_breve"), urgente=True)
 
     def cambiar_privado(self) -> None:
         self.privado = not self.privado
+        self._zonas_escritas, self._renglones_escritos = [], set()
         self.decir(t("privado_si" if self.privado else "privado_no"), urgente=True)
 
     def leer_todo(self) -> str:
@@ -251,18 +277,26 @@ class Sesion:
             self._anotar_error(ErrorOCR("inesperado"))
         return self.ASENTAR if self._tras_tecla else self.INTERVALO
 
-    def _delicada(self, accion: Accion) -> bool:
-        return accion.puede_confirmar or self._letra_confirma(accion)
+    def _delicada(self, accion: Accion, escribiendo: bool) -> bool:
+        """Lo que se envía solo después de releer la pantalla."""
+        if accion.puede_confirmar:
+            return True
+        # Una letra suelta puede responder a una pregunta de consola que todavía no se leyó.
+        return _es_si(accion) and (not escribiendo or riesgo.pregunta_si_no(self.pantalla.texto))
 
     def _siguiente(self) -> list[Accion]:
         """La próxima acción o, si se escribió rápido, todas las seguidas que no confirman nada."""
         tanda: list[Accion] = []
         with self._candado:
+            self._turno_actual = self._turno
+            escribiendo = self._escribiendo
             while self._acciones and len(tanda) < 20:
-                if tanda and self._delicada(self._acciones[0]):
+                delicada = self._delicada(self._acciones[0], escribiendo)
+                if tanda and delicada:
                     break
                 tanda.append(self._acciones.popleft())
-                if self._delicada(tanda[0]):
+                escribiendo = _escribe(tanda[-1])
+                if delicada:
                     break
         return tanda
 
@@ -313,36 +347,76 @@ class Sesion:
             log.warning("No se pudieron soltar las teclas: %s", error.clave)
 
     def _procesar(self, tanda: list[Accion]) -> None:
-        if self._delicada(tanda[0]) and (pregunta := self._evaluar(tanda[0])):
-            with self._candado:
-                self._acciones.clear()  # lo escrito a ciegas detrás no debe llegar a la máquina
-                self._pregunta, self._respuesta = pregunta, None
-            self._al_preguntar(pregunta)
-            return
+        if self._delicada(tanda[0], self._escribiendo):
+            pregunta = self._evaluar(tanda[0])
+            if pregunta is CANCELADA:
+                return
+            if pregunta:
+                self._plantear(pregunta)
+                return
         self._entregar(*tanda)
 
-    def _letra_confirma(self, accion: Accion) -> bool:
-        return accion.tecla is not None and accion.tecla.nombre in ("y", "s") and riesgo.pregunta_si_no(self.pantalla.texto)
+    def _plantear(self, pregunta: Pregunta) -> None:
+        with self._candado:
+            self._acciones.clear()  # lo escrito a ciegas detrás no debe llegar a la máquina
+            if self._fin.is_set() or self._turno != self._turno_actual:
+                return
+            self._pregunta, self._respuesta = pregunta, None
+        self._al_preguntar(pregunta)
 
     def _evaluar(self, accion: Accion) -> Pregunta | None:
         """Relee la pantalla y decide si hace falta confirmar. Ante la duda, pregunta."""
-        try:
-            legible = self._releer()
-        except (ErrorVirtualBox, ErrorOCR):
-            legible = False
         nombre = t("un_clic") if accion.clic else t("la_tecla", tecla=accion.nombre)
-        if not legible:
-            return Pregunta(accion, (), None, t("riesgo_ilegible", tecla=nombre))
-        frases = tuple(riesgo.frases_de_riesgo(self.pantalla.texto))
-        if not frases:
-            return None
-        activo = self.opcion_activa() if accion.clic is None else t("clic_hecho", texto=accion.destino)
-        cuerpo = "\n".join(linea.texto for linea in self.pantalla.lineas if not cambios.es_pie(linea))
-        return Pregunta(accion, frases, self._huella(), t("riesgo_pregunta", texto=cuerpo, activo=activo, tecla=nombre))
+        for _ in range(self.INTENTOS):
+            leidas = self._lecturas
+            legible = self._releer_seguro()
+            if accion.clic and not self._sigue_ahi(accion):
+                self.decir(t("clic_cambio"), urgente=True)
+                return CANCELADA
+            if not legible:
+                return Pregunta(accion, (), None, t("riesgo_ilegible", tecla=nombre))
+            if not accion.puede_confirmar and not riesgo.pregunta_si_no(self.pantalla.texto):
+                return None  # una letra que no responde a ninguna pregunta
+            frases = tuple(riesgo.frases_de_riesgo(self.pantalla.texto))
+            if frases:
+                activo = self.opcion_activa() if accion.clic is None else t("clic_hecho", texto=accion.destino)
+                cuerpo = "\n".join(linea.texto for linea in self.pantalla.lineas if not cambios.es_pie(linea))
+                return Pregunta(accion, frases, self._huella(), t("riesgo_pregunta", texto=cuerpo, activo=activo, tecla=nombre))
+            if self._sin_efecto:
+                return Pregunta(accion, (), self._huella(), t("riesgo_sin_efecto", tecla=nombre))
+            # Reconocer el texto tarda: la pantalla pudo cambiar mientras tanto.
+            if self._lecturas == leidas or not self._cambio_desde_la_lectura():
+                return None
+        return Pregunta(accion, (), self._huella(), t("riesgo_inestable", tecla=nombre))
+
+    def _sigue_ahi(self, accion: Accion) -> bool:
+        """El texto elegido para el clic sigue en el mismo punto."""
+        x, y = accion.clic
+        destino = cambios.normalizar(accion.destino)
+        for linea in self.pantalla.lineas:
+            for palabra in linea.palabras:
+                c = palabra.caja
+                if c.x <= x <= c.x1 and c.y <= y <= c.y1 and destino in cambios.normalizar(palabra.texto):
+                    return True
+        return False
+
+    def _cambio_desde_la_lectura(self) -> bool:
+        try:
+            zonas = imagen.zonas_cambiadas(self._matriz, imagen.a_matriz(self.vbox.capturar(self.maquina.uuid)))
+        except ErrorVirtualBox:
+            return True
+        return bool(zonas) and not imagen.es_parpadeo(zonas)
 
     def _huella(self) -> tuple[str, ...]:
         activo = cambios.normalizar(self.foco.texto) if self.foco else ""
-        return (activo, *(cambios.normalizar(f) for f in riesgo.frases_de_riesgo(self.pantalla.texto)))
+        titulo = cambios.normalizar(cambios.titulo(self.pantalla) or "")
+        return (activo, titulo, *(cambios.normalizar(f) for f in riesgo.frases_de_riesgo(self.pantalla.texto)))
+
+    def _releer_seguro(self) -> bool:
+        try:
+            return self._releer()
+        except (ErrorVirtualBox, ErrorOCR):
+            return False
 
     def _releer(self) -> bool:
         """Captura hasta que la imagen se asiente. Falso si no se pudo leer nada.
@@ -354,6 +428,11 @@ class Sesion:
         if falta > 0:
             self._fin.wait(falta)
         self._observar()
+        for _ in range(8):  # el efecto de la tecla anterior puede tardar en verse
+            if not self._sin_efecto:
+                break
+            self._fin.wait(self.ASENTAR)
+            self._observar()
         return not self.pantalla.vacia
 
     def _atender_pregunta(self) -> bool:
@@ -368,19 +447,28 @@ class Sesion:
         if not respuesta:
             self.decir(t("riesgo_cancelado"), urgente=True)
             return False
-        if pregunta.huella is not None:
-            try:
-                igual = self._releer() and self._huella() == pregunta.huella
-            except (ErrorVirtualBox, ErrorOCR):
-                igual = False
-            if not igual:
-                self.decir(t("riesgo_cambio"), urgente=True)
-                return False
+        if not self._sigue_igual(pregunta):
+            self.decir(t("riesgo_cambio"), urgente=True)
+            return False
         self._entregar(pregunta.accion)
         return False
 
+    def _sigue_igual(self, pregunta: Pregunta) -> bool:
+        """Tras el sí, la pantalla debe ser la misma por la que se preguntó."""
+        for _ in range(self.INTENTOS):
+            leidas = self._lecturas
+            if (self._huella() if self._releer_seguro() else None) != pregunta.huella:
+                return False
+            if pregunta.accion.clic and not self._sigue_ahi(pregunta.accion):
+                return False
+            if self._lecturas == leidas or not self._cambio_desde_la_lectura():
+                return True
+        return True  # se mueve sin parar, pero dijo lo mismo en todas las lecturas
+
     def _entregar(self, *tanda: Accion) -> None:
         accion = tanda[-1]
+        if self._fin.is_set() or self._turno != self._turno_actual:
+            return  # la persona salió del modo control o se desconectó mientras se releía
         try:
             if accion.clic:
                 self._hacer_clic(self.maquina.uuid, *accion.clic)
@@ -395,6 +483,11 @@ class Sesion:
         self._tras_tecla = accion
         if accion.puede_confirmar:
             self._ultima_confirmacion = self._ultima_tecla
+            nombre = accion.tecla.nombre if accion.tecla else ""
+            escrito = nombre == "espacio" and self._escribiendo or accion.tecla and "altgr" in accion.tecla.modificadores
+            self._sin_efecto = not escrito
+        self._escribiendo = _escribe(accion)
+        self._hubo_escritura |= any(_escribe(a) for a in tanda)
 
     # observación
 
@@ -436,6 +529,10 @@ class Sesion:
         zonas = [] if antes_matriz is None else imagen.zonas_cambiadas(antes_matriz, matriz)
         otra_resolucion = antes_matriz is not None and antes_matriz.shape != matriz.shape
         pantalla = self._texto(nueva)
+        if self._fin.is_set():
+            return
+        self._lecturas += 1
+        self._sin_efecto = False
         cambio = cambios.comparar(None if antes_matriz is None or otra_resolucion else antes, pantalla, zonas)
         accion, self._tras_tecla = self._tras_tecla, None
         reciente = self._reloj() - self._ultima_tecla < 4
@@ -444,8 +541,11 @@ class Sesion:
         self._imagen, self._matriz, self.pantalla = nueva, matriz, pantalla
         # La huella de una franja fija puede faltar en un cambio menor: se conserva lo último deducido.
         foco_previo = self.foco
-        if nuevo_foco or cambio.pantalla_nueva or otra_resolucion or (self.foco and self.foco.texto not in pantalla.texto):
+        # Si una tecla cambió justo esa zona, lo anterior ya no vale: mejor decir que no se sabe.
+        movido = self.foco and (accion is not None or reciente) and any(self.foco.caja.cruza(z) for z in zonas)
+        if nuevo_foco or cambio.pantalla_nueva or otra_resolucion or movido or (self.foco and self.foco.texto not in pantalla.texto):
             self.foco = nuevo_foco
+        self._anotar_escrito(cambio, zonas, antes)
         self._ultimo_movimiento = self._reloj()
         self._proximo_aviso_quieta = float(self.ajustes.segundos_sin_cambios)
         self._al_cambiar(pantalla)
@@ -466,6 +566,41 @@ class Sesion:
             except ErrorVirtualBox as error:
                 log.info("vgatext no disponible: %s", error.clave)
         return pantalla
+
+    # modo privado
+
+    def _anotar_escrito(self, cambio: Cambio, zonas: list[Caja], antes: Pantalla) -> None:
+        """Recuerda dónde apareció lo escrito en modo privado, para no anunciarlo después."""
+        escribio, self._hubo_escritura = self._hubo_escritura, False
+        if not self.privado:
+            return
+        if cambio.pantalla_nueva:
+            self._zonas_escritas = []
+        if not escribio:
+            return
+        if not cambio.pantalla_nueva:
+            self._zonas_escritas += zonas
+        previos = [cambios.normalizar(linea.texto) for linea in antes.lineas]
+        for linea in self.pantalla.lineas:
+            texto = cambios.normalizar(linea.texto)
+            # En una consola, lo escrito alarga un renglón que ya estaba.
+            alargado = texto not in previos and any(p and texto.startswith(p) for p in previos)
+            if texto and (alargado or any(linea.caja.cruza(z) for z in self._zonas_escritas)):
+                self._renglones_escritos.add(texto)
+
+    def _es_escrito(self, texto: str) -> bool:
+        texto = cambios.normalizar(texto)
+        return self.privado and any(r in texto or texto.startswith(r) or r.startswith(texto) for r in self._renglones_escritos if texto)
+
+    def _foco_hablado(self) -> str:
+        """La opción activa para un anuncio; en modo privado, nunca el contenido de un campo."""
+        if not self.foco or not self.privado:
+            return texto_foco(self.foco)
+        if self.foco.motivo == "cursor" or self._escribiendo:
+            return ""
+        if any(self.foco.caja.cruza(z) for z in self._zonas_escritas):
+            return t("campo_privado")
+        return texto_foco(self.foco)
 
     # anuncios
 
@@ -510,7 +645,7 @@ class Sesion:
             if not copiando or avance and self.guiado:
                 partes.append(self._recortar(lineas))
         if self._foco_cambio(foco_previo):
-            partes.append(texto_foco(self.foco))
+            partes.append(self._foco_hablado())
         partes.append(avance)
         texto = _con_puntos(partes)
         if texto:
@@ -536,7 +671,9 @@ class Sesion:
 
     def _anunciar_pantalla(self) -> None:
         pantalla = self.pantalla
-        titulo, cuerpo = cambios.titulo(pantalla), cambios.cuerpo(pantalla)
+        titulo, cuerpo = cambios.titulo(pantalla), [x for x in cambios.cuerpo(pantalla) if not self._es_escrito(x)]
+        if titulo and self._es_escrito(titulo):
+            titulo = ""
         self.ultimo_cambio = self.leer_todo()
         self.perfil = perfiles.reconocer(pantalla.texto, self.perfil)
         perfil = self.perfil
@@ -548,7 +685,7 @@ class Sesion:
         if botones and self.guiado:
             partes.append(t("opciones", opciones=", ".join(botones)))
         if self.foco:
-            partes.append(texto_foco(self.foco))
+            partes.append(self._foco_hablado())
         if perfil:
             ingles = idioma() == "en"
             # El aviso de voz propia sirve en los dos niveles; el resto es guía.

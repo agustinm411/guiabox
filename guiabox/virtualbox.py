@@ -11,6 +11,7 @@ import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from uuid import uuid4
 
 from PIL import Image
 
@@ -178,7 +179,7 @@ class VirtualBox:
 
     def capturar(self, uuid: str) -> Image.Image:
         """Captura el video de la VM; no depende de que su ventana esté visible."""
-        ruta = Path(self._carpeta.name) / "pantalla.png"
+        ruta = Path(self._carpeta.name) / f"{uuid4().hex}.png"  # dos sesiones nunca comparten archivo
         try:
             self._orden("controlvm", uuid, "screenshotpng", str(ruta))
             with Image.open(ruta) as imagen:

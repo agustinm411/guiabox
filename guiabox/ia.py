@@ -9,6 +9,7 @@ from contextlib import contextmanager
 from PIL import Image
 
 MODELO = "claude-haiku-5-5"
+SERVICIO = "https://api.anthropic.com"  # fijo: una variable de entorno no debe desviar la clave ni las capturas
 ESPERA = 45.0
 
 _INSTRUCCIONES = {
@@ -74,7 +75,7 @@ def describir(imagen: Image.Image, clave: str | None, idioma: str = "es", client
     import anthropic
 
     with _errores_claros():
-        cliente = cliente or anthropic.Anthropic(api_key=clave, timeout=ESPERA, max_retries=1)
+        cliente = cliente or anthropic.Anthropic(api_key=clave, base_url=SERVICIO, timeout=ESPERA, max_retries=1)
         respuesta = cliente.messages.create(
             model=MODELO,
             max_tokens=4000,  # incluye lo que el modelo piensa antes de responder
@@ -103,5 +104,5 @@ def comprobar_clave(clave: str, cliente=None) -> None:
     import anthropic
 
     with _errores_claros():
-        cliente = cliente or anthropic.Anthropic(api_key=clave, timeout=20, max_retries=1)
+        cliente = cliente or anthropic.Anthropic(api_key=clave, base_url=SERVICIO, timeout=20, max_retries=1)
         cliente.models.retrieve(MODELO)

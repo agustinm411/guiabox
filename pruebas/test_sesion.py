@@ -301,12 +301,13 @@ def test_moverse_en_pantalla_de_riesgo_no_pregunta(mesa):
 def test_clic_en_pantalla_de_riesgo_pregunta(mesa):
     m = mesa("disco_confirmar_no")
     m.vuelta()
-    m.s.enviar(Accion(clic=(10, 20), destino="Sí"))
+    punto = next(p.caja.centro for linea in m.s.pantalla.lineas for p in linea.palabras if p.texto == "Particionado")
+    m.s.enviar(Accion(clic=punto, destino="Particionado"))
     m.vuelta()
     assert "un clic" in m.preguntas[0].texto and m.clics == []
     m.s.responder(True)
     m.vuelta()
-    assert m.clics == [(10, 20)]
+    assert m.clics == [punto]
 
 
 # --- modos, estado y privacidad ---
@@ -403,7 +404,7 @@ def test_hilo_real_inicia_y_termina(mesa):
     limite = time.monotonic() + 15
     while not m.dicho and time.monotonic() < limite:
         time.sleep(0.02)
-    m.s.terminar()
+    m.s.terminar(15)
     assert not m.s._hilo.is_alive() and m.dicho and m.vbox.soltadas == 1
 
 

@@ -10,11 +10,11 @@ import re
 import unicodedata
 
 _VERBOS = (
-    r"\w?ormat(e[aeo]\w*|t\w+)|borr\w+|elimin\w+|suprimir\w*|destru\w+|sobrescri\w+|sobreescri\w+|"
-    r"eras\w+|delet\w+|wip\w+|destroy\w*|overwrit\w+|particion\w*|partition\w*|repartition\w*|redimension\w+|resiz\w+"
+    r"\w?ormat(e[aeo]\w*|t\w+)?|quitar\w*|remov\w+|limpi\w+|clean\w*|inicializ\w+|initiali[sz]\w+|reclaim\w*|vaciar|borr\w+|elimin\w+|suprimir\w*|destru\w+|sobrescri\w+|sobreescri\w+|"
+    r"eras\w+|delet\w+|wip\w+|destroy\w*|overwrit\w+|partici.n\w*|partition\w*|repartition\w*|redimension\w+|resiz\w+"
 )
 _OBJETOS = (
-    r"disc\w*|disk\w*|particion\w*|partition\w*|datos|data|unidad\w*|drive\w*|volum\w+|archivos|files|"
+    r"disc\w*|disk\w*|partici.n\w*|partition\w*|datos|data|unidad\w*|drive\w*|volum\w+|archivos|files|"
     r"cambios|changes|tabla|table|espacio|space|sistema de (ficheros|archivos)|file ?systems?|todo|everything|all"
 )
 _PATRONES = [
@@ -22,11 +22,15 @@ _PATRONES = [
     for p in (
         rf"\b({_VERBOS})\b.{{0,80}}\b({_OBJETOS})\b",
         rf"\b({_OBJETOS})\b.{{0,80}}\b({_VERBOS})\b",
-        r"\b(escribir|write|guardar|save|aplicar|apply)\b.{0,50}\b(cambios|changes|particion\w*|partition\w*|disc\w*|disk\w*)\b",
+        r"\b(escribir|write|guardar|save|aplicar|apply)\b.{0,50}\b(cambios|changes|partici.n\w*|partition\w*|disc\w*|disk\w*)\b",
         r"\b(se perdera\w*|will be lost|perder\w* .{0,30}(datos|informacion)|lose .{0,30}data)\b",
+        r"\b(listo para instalar|ready to install|no conservar nada|keep nothing|start installing)\b",
+        r"\b(comenzar|iniciar|empezar|begin|start) (la |the )?(instalaci.n|installation)\b",
+        r"\b(grub|boot ?loader|cargador de arranque)\b.{0,60}(/dev/|\b(disc|disk|drive|unidad|instal)\w*)",
+        r"\binstal\w*\b.{0,60}\b(grub|boot ?loader|cargador de arranque)\b",
         r"\bmbr\b|\bregistro principal de arranque\b|\bmaster boot record\b",
-        r"\b(espacio sin asignar|unallocated space|donde quieres instalar windows|where do you want to install windows)\b",
-        r"\b(seleccion\w+ (la )?ubicacion para instalar|select (the )?location to install)\b",
+        r"\b(espacio sin asignar|unallocated space|d.nde quieres instalar windows|where do you want to install windows)\b",
+        r"\b(seleccion\w+ (la )?ubicaci.n para instalar|select (the )?location to install)\b",
         r"\b(mkfs|fdisk|parted|diskpart|dd if=|cfdisk|gdisk|wipefs)\b",
     )
 ]
@@ -52,9 +56,9 @@ def frases_de_riesgo(texto: str) -> list[str]:
     return hallados
 
 
-_PREGUNTA_SI_NO = re.compile(r"[\[(]\s*(y|s|yes|si)\s*/\s*(n|no)\s*[\])]", re.I)
+_PREGUNTA_SI_NO = re.compile(r"\b(y|s|yes|si)\s*(/|\bor\b|\bo\b)\s*(n|no)\b")
 
 
 def pregunta_si_no(texto: str) -> bool:
     """Pregunta de consola del tipo [s/N], donde una letra puede bastar para confirmar."""
-    return bool(_PREGUNTA_SI_NO.search(texto))
+    return bool(_PREGUNTA_SI_NO.search(_plano(texto)))
