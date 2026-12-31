@@ -1,5 +1,11 @@
 # Cambios
 
+## Sin publicar
+
+### Seguridad
+
+- Pide confirmación en los pasos de MS-DOS que configuran o dan formato al disco, y ante otras frases con «dar formato».
+
 ## 0.1.0 - 2026-12-30
 
 Versión de desarrollo, sin publicar.

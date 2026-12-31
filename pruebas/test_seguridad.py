@@ -146,6 +146,33 @@ def test_frases_de_riesgo(texto):
 @pytest.mark.parametrize(
     "texto",
     [
+        "Instalar necesita configurar el espacio no asignado de su disco duro\npara utilizarlo con MS-DOS.",
+        "Configurar el espacio de disco no asignado (recomendado).",
+        "Configurar el espacio de\ndisco no asignado",
+        "Instalar dará formato a su disco duro",
+        "Instalar está dando formato a su disco duro.",
+        "Dar formato a la partición",
+        "¿Desea continuar con el formato (S/N)?",
+        "Proceed with Format (Y/N)?",
+    ],
+)
+def test_riesgo_en_ms_dos(texto):
+    """Redacción aproximada: no hay capturas reales de esas pantallas."""
+    assert riesgo.frases_de_riesgo(texto)
+
+
+def test_bienvenida_de_ms_dos_no_es_de_riesgo():
+    texto = (
+        "Bienvenido al programa Instalar.\nPara instalar MS-DOS ahora, presione ENTRAR.\nPara salir sin instalar MS-DOS, presione F3.\n"
+        "Nota: Si no ha realizado una copia de seguridad reciente de\nsus archivos, puede hacerlo antes de instalar MS-DOS.\n"
+        "ENTRAR=Continuar F1=Ayuda F3=Salir F5=Quitar Color F7=En un disquete"
+    )
+    assert not riesgo.frases_de_riesgo(texto)
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
         "Elija el idioma",
         "Escriba su nombre completo",
         "Configurar el reloj",

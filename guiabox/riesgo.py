@@ -29,7 +29,9 @@ _PATRONES = [
         r"\b(grub|boot ?loader|cargador de arranque)\b.{0,60}(/dev/|\b(disc|disk|drive|unidad|instal)\w*)",
         r"\binstal\w*\b.{0,60}\b(grub|boot ?loader|cargador de arranque)\b",
         r"\bmbr\b|\bregistro principal de arranque\b|\bmaster boot record\b",
-        r"\b(espacio sin asignar|unallocated space|d.nde quieres instalar windows|where do you want to install windows)\b",
+        r"\b(dar\w*|dando|dado) formato\b|\bcon(tinuar)? (con )?el formato\b|\bproceed with format\b",
+        r"\bespacio (de(l)? disco )?(no asignado|sin asignar)\b",
+        r"\b(unallocated (disk )?space|d.nde quieres instalar windows|where do you want to install windows)\b",
         r"\b(seleccion\w+ (la )?ubicaci.n para instalar|select (the )?location to install)\b",
         r"\b(mkfs|fdisk|parted|diskpart|dd if=|cfdisk|gdisk|wipefs)\b",
     )
@@ -38,7 +40,8 @@ _PATRONES = [
 
 def _plano(texto: str) -> str:
     sin_tildes = "".join(c for c in unicodedata.normalize("NFD", texto) if unicodedata.category(c) != "Mn")
-    return re.sub(r"\s+", " ", sin_tildes.casefold())
+    # «F5=Quitar Color» está en el pie de todas las pantallas de MS-DOS: no quita nada del disco.
+    return re.sub(r"\s+", " ", re.sub(r"\b(quitar|remove) color\b", "color", sin_tildes.casefold()))
 
 
 def frases_de_riesgo(texto: str) -> list[str]:
